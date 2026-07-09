@@ -1,0 +1,70 @@
+<!-- Modern Sidebar -->
+<div class="drawer">
+  <input #drawerCheckbox id="my-drawer" type="checkbox" class="drawer-toggle" />
+  <div class="drawer-content fixed top-4 left-4 z-40">
+    <button
+      (click)="toggleSidebar()"
+      class="btn btn-ghost btn-circle btn-sm gap-0 hover:bg-base-200 m-0 p-2"
+      aria-label="Toggle menu"
+    >
+      <lucide-icon [img]="Menu" class="w-6 h-6"></lucide-icon>
+    </button>
+  </div>
+
+  <div class="drawer-side z-50">
+    <label for="my-drawer" aria-label="close sidebar" class="drawer-overlay">
+    </label>
+
+    <!-- Sidebar Content -->
+    <aside
+      #sidebarAside
+      class="min-h-full w-64 bg-base-100 border-r border-base-300 shadow-lg flex flex-col"
+    >
+      <!-- Sidebar Header -->
+      <div #sidebarHeader class="flex items-center justify-between p-4">
+        <div class="flex items-center gap-2">
+          <img
+            src="features/app-logo.ico"
+            alt="App Logo"
+            class="w-6 h-6 rounded-md"
+          />
+          <span class="font-semibold tracking-tight">{{ drawerTitle }}</span>
+        </div>
+        <button
+          (click)="closeSidebar()"
+          class="btn btn-ghost btn-sm btn-circle hover:bg-base-200 transition-colors"
+          aria-label="Close sidebar"
+        >
+          <lucide-icon [img]="X" class="w-4 h-4"></lucide-icon>
+        </button>
+      </div>
+      <div class="divider p-0 m-0"></div>
+
+      <!-- Navigation Menu -->
+      <nav #sidebarNav class="flex-1 p-3">
+        <ul class="menu menu-compact gap-1">
+          <li *ngFor="let item of items()">
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="bg-primary/15 text-primary border-l-4 border-primary"
+              class="flex items-center gap-3 rounded-lg transition-colors duration-150"
+              (click)="closeSidebar()"
+            >
+              <lucide-icon [img]="item.icon" class="w-4 h-4"></lucide-icon>
+              <span class="text-sm">{{ item.label }}</span>
+              <lucide-icon
+      *ngIf="item.badge"
+      [img]="item.badge.icon"
+      [ngClass]="item.badge.color"
+      class="w-4 h-4"
+    ></lucide-icon>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="p-8 flex items-start justify-start">
+        <app-theme-toggle></app-theme-toggle>
+      </div>
+    </aside>
+  </div>
+</div>

@@ -1,0 +1,183 @@
+<div class="modal" [class.modal-open]="isOpen">
+  <div
+    class="modal-box w-full max-w-2xl rounded-2xl border border-base-300/60 bg-base-100"
+  >
+    <div class="flex items-start justify-between gap-4">
+      <div class="space-y-1">
+        <p class="text-xs uppercase tracking-[0.2em] text-base-content/60">
+          {{ resourceType === "quiz" ? "Assign" : "Share" }}
+        </p>
+        <h3 class="text-xl font-semibold text-base-content">
+          {{
+            title ||
+              (resourceType === "flashcard" ? "Share flashcards" : "Assign quiz")
+          }}
+        </h3>
+      </div>
+      <button
+        class="btn btn-ghost btn-sm btn-circle"
+        type="button"
+        aria-label="Close share modal"
+        (click)="close()"
+      >
+        <lucide-icon [img]="X" class="w-4 h-4"></lucide-icon>
+      </button>
+    </div>
+
+    <div class="mt-6 space-y-4">
+      <label class="input input-bordered flex items-center gap-3">
+        <lucide-icon
+          [img]="Search"
+          class="w-4 h-4 text-base-content/60"
+        ></lucide-icon>
+        <input
+          type="text"
+          class="grow"
+          placeholder="Search by email or username"
+          [ngModel]="query()"
+          (ngModelChange)="onQueryChange($event)"
+        />
+      </label>
+
+      @if (isSearching()) {
+        <div class="flex items-center gap-2 text-sm text-base-content/70">
+          <lucide-icon
+            [img]="Loader2"
+            class="w-4 h-4 animate-spin"
+          ></lucide-icon>
+          <span>Searching users...</span>
+        </div>
+      }
+
+      @if (error()) {
+        <div class="alert alert-error">
+          <lucide-icon [img]="AlertCircle" class="w-5 h-5"></lucide-icon>
+          <span>{{ error() }}</span>
+        </div>
+      }
+
+      @if (success()) {
+        <div class="alert alert-success">
+          <lucide-icon [img]="Check" class="w-5 h-5"></lucide-icon>
+          <span>{{ success() }}</span>
+        </div>
+      }
+
+      <div class="rounded-xl border border-base-300/70 bg-base-200/40 p-4">
+        <div class="flex items-center justify-between text-sm">
+          <div class="flex items-center gap-2 text-base-content/70">
+            <lucide-icon [img]="Users" class="w-4 h-4"></lucide-icon>
+            <span>Selected users</span>
+          </div>
+          <span class="badge badge-outline">{{ selectedCount() }}</span>
+        </div>
+
+        @if (selectedUsers().length === 0) {
+          <p class="mt-3 text-sm text-base-content/60">
+            Search and select users to share this resource.
+            @if (resourceType === "quiz") {
+              <span> Only students from your roster can be selected.</span>
+            }
+          </p>
+        } @else {
+          <div class="mt-3 flex flex-wrap gap-2">
+            @for (user of selectedUsers(); track user.userId) {
+              <div class="badge badge-primary badge-outline gap-2 px-3 py-3">
+                <span class="text-xs font-semibold">{{ user.userName }}</span>
+                <span class="text-xs text-base-content/60">{{
+                  user.email
+                }}</span>
+                <button
+                  class="btn btn-ghost btn-xs btn-circle"
+                  type="button"
+                  (click)="removeUser(user.userId)"
+                  aria-label="Remove user"
+                >
+                  <lucide-icon [img]="X" class="w-3 h-3"></lucide-icon>
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="space-y-2">
+        <div
+          class="flex items-center justify-between text-sm text-base-content/70"
+        >
+          <span>Search results</span>
+          <button
+            class="btn btn-ghost btn-xs"
+            type="button"
+            (click)="clearSelection()"
+            [disabled]="selectedUsers().length === 0"
+          >
+            Clear selection
+          </button>
+        </div>
+
+        @if (query().trim().length < 2) {
+          <div
+            class="rounded-xl border border-dashed border-base-300/80 p-6 text-center text-sm text-base-content/60"
+          >
+            Start typing to find users.
+          </div>
+        } @else if (results().length === 0 && !isSearching()) {
+          <div
+            class="rounded-xl border border-dashed border-base-300/80 p-6 text-center text-sm text-base-content/60"
+          >
+            No users found for "{{ query() }}".
+          </div>
+        } @else {
+          <div class="space-y-2">
+            @for (user of results(); track user.userId) {
+              <button
+                class="share-result-item w-full rounded-xl border border-base-300/70 bg-base-100 px-4 py-3 text-left transition hover:border-primary/50 hover:bg-primary/5"
+                type="button"
+                (click)="toggleUser(user)"
+              >
+                <div class="flex items-center justify-between gap-4">
+                  <div>
+                    <p class="font-semibold text-base-content">
+                      {{ user.userName || user.email }}
+                    </p>
+                    <p class="text-xs text-base-content/60">{{ user.email }}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    @if (isSelected(user.userId)) {
+                      <span class="badge badge-primary badge-outline"
+                        >Selected</span
+                      >
+                    } @else {
+                      <span class="badge badge-ghost">Tap to select</span>
+                    }
+                  </div>
+                </div>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="modal-action mt-6 flex flex-col sm:flex-row gap-3">
+      <button
+        class="btn btn-primary w-full sm:w-auto"
+        type="button"
+        (click)="share()"
+        [disabled]="isSharing() || selectedUsers().length === 0 || !resourceId"
+      >
+        @if (isSharing()) {
+          <lucide-icon
+            [img]="Loader2"
+            class="w-4 h-4 animate-spin"
+          ></lucide-icon>
+          <span>Sharing...</span>
+        } @else {
+          <lucide-icon [img]="Share2" class="w-4 h-4"></lucide-icon>
+          <span>{{ resourceType === "quiz" ? "Assign Quiz" : "Share" }}</span>
+        }
+      </button>
+    </div>
+  </div>
+</div>

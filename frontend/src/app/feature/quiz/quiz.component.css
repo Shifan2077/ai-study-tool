@@ -1,0 +1,59 @@
+.quiz-card {
+  background: radial-gradient(
+      circle at 18% 18%,
+      color-mix(in oklab, var(--color-primary, #4338ca) 10%, transparent),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 82% 10%,
+      color-mix(in oklab, var(--color-accent, #1fb2a6) 10%, transparent),
+      transparent 38%
+    ),
+    var(--color-base-100, #ffffff);
+  backdrop-filter: blur(4px);
+}
+
+.choice-pill {
+  border: 1px solid
+    color-mix(in oklab, var(--color-base-content, #0f172a) 10%, transparent);
+  background: color-mix(
+    in oklab,
+    var(--color-base-100, #ffffff) 92%,
+    transparent
+  );
+  border-radius: 18px;
+  padding: 1rem 1.1rem;
+  transition: transform 150ms ease, border-color 150ms ease,
+    background-color 150ms ease, box-shadow 200ms ease;
+}
+
+.choice-pill:hover {
+  border-color: var(--color-primary, #4338ca);
+  transform: translateY(-1px);
+}
+
+.choice-pill.choice-selected {
+  background: color-mix(
+    in oklab,
+    var(--color-primary, #4338ca) 14%,
+    var(--color-base-100, #ffffff)
+  );
+  border-color: var(--color-primary, #4338ca);
+  box-shadow: 0 14px 40px -22px color-mix(in oklab, var(
+          --color-primary,
+          #4338ca
+        )
+        35%, transparent);
+}
+
+progress::-webkit-progress-bar {
+  background-color: var(--color-base-300, #e5e7eb);
+}
+
+progress::-webkit-progress-value {
+  background-color: var(--color-primary, #4338ca);
+}
+
+progress::-moz-progress-bar {
+  background-color: var(--color-primary, #4338ca);
+}

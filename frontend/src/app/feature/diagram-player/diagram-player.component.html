@@ -1,0 +1,395 @@
+<div class="min-h-screen bg-base-100 text-base-content">
+  <div class="max-w-6xl mx-auto p-6">
+    <!-- HEADER -->
+    <div class="mb-8">
+      <h1 class="text-4xl md:text-5xl font-bold tracking-tight mb-2">
+        Theory → Diagram → Video
+      </h1>
+      <p class="text-base-content/70 text-sm">
+        Convert your theory notes into animated educational videos with
+        AI-powered diagrams
+      </p>
+    </div>
+
+    <!-- PROGRESS/STATUS ALERTS -->
+    <div class="space-y-3 mb-8">
+      <!-- Progress Display -->
+      <div
+        *ngIf="loading || progressStage !== 'idle'"
+        class="alert alert-info bg-blue-50 border border-blue-200 text-blue-800"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            *ngIf="
+              progressStage === 'diagram' ||
+              progressStage === 'render' ||
+              progressStage === 'audio'
+            "
+            class="loading loading-spinner loading-sm"
+          ></div>
+          <div *ngIf="progressStage === 'ready'" class="w-5 h-5 text-green-500">
+            <svg fill="currentColor" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </div>
+          <span class="font-medium flex-1">{{ progressMessage }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT GRID -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- LEFT COLUMN: Diagram & Controls -->
+      <div class="lg:col-span-2 space-y-6 min-w-0">
+        <!-- DIAGRAM DISPLAY -->
+        <div
+          class="bg-base-100 rounded-lg p-6 shadow-lg border border-gray-200"
+        >
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-base-content">
+              Diagram Output
+            </h2>
+            <div class="flex items-center gap-2">
+              <div [ngSwitch]="progressStage" class="w-3 h-3 rounded-full">
+                <div
+                  *ngSwitchCase="'ready'"
+                  class="bg-green-500 animate-pulse w-full h-full rounded-full"
+                ></div>
+                <div
+                  *ngSwitchCase="'diagram'"
+                  class="bg-blue-500 animate-spin w-full h-full rounded-full"
+                ></div>
+                <div
+                  *ngSwitchCase="'render'"
+                  class="bg-blue-500 animate-spin w-full h-full rounded-full"
+                ></div>
+                <div
+                  *ngSwitchCase="'audio'"
+                  class="bg-blue-500 animate-spin w-full h-full rounded-full"
+                ></div>
+                <div
+                  *ngSwitchCase="'error'"
+                  class="bg-red-500 w-full h-full rounded-full"
+                ></div>
+                <div
+                  *ngSwitchDefault
+                  class="bg-gray-400 w-full h-full rounded-full"
+                ></div>
+              </div>
+              <span class="text-xs text-base-content/60 capitalize">{{
+                progressStage
+              }}</span>
+            </div>
+          </div>
+
+          <!-- Diagram Container with Loading State -->
+          <div
+            id="diagram"
+            class="relative w-full min-h-[400px] border border-gray-200 bg-gray-50 rounded-lg flex items-center justify-center overflow-auto"
+          >
+            <div
+              class="absolute inset-0 opacity-5 pointer-events-none [background-image:linear-gradient(to_right,black_1px,transparent_1px),linear-gradient(to_bottom,black_1px,transparent_1px)] [background-size:40px_40px] rounded-lg"
+            ></div>
+
+            <!-- Empty State -->
+            <div
+              *ngIf="!svgReady && progressStage === 'idle'"
+              class="relative text-center text-base-content/40 pointer-events-none"
+            >
+              <svg
+                class="w-16 h-16 mx-auto mb-3"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.5"
+                  d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.5a2 2 0 00-1 .267M7 21H5a2 2 0 01-2-2v-4a2 2 0 012-2h2.5M9 21l6-6m0 0l6-6m-6 6l-6-6m6 6l6 6"
+                />
+              </svg>
+              <p class="font-medium">Enter theory text to generate diagram</p>
+            </div>
+
+            <!-- Loading Skeleton -->
+            <div
+              *ngIf="loading && progressStage !== 'idle'"
+              class="relative w-full h-full flex items-center justify-center pointer-events-none"
+            >
+              <div class="space-y-4 w-3/4">
+                <div class="h-4 bg-gray-200 rounded animate-pulse"></div>
+                <div class="h-4 bg-gray-200 rounded animate-pulse w-5/6"></div>
+                <div class="h-4 bg-gray-200 rounded animate-pulse w-4/6"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRANSPORT CONTROLS -->
+        <div
+          class="bg-base-100 rounded-lg p-6 shadow-lg border border-gray-200"
+        >
+          <h3
+            class="text-sm font-semibold text-base-content/60 uppercase tracking-wider mb-4"
+          >
+            Playback Controls
+          </h3>
+          <div class="flex flex-wrap gap-3">
+            <button
+              class="btn btn-sm btn-primary gap-2"
+              [disabled]="!svgReady"
+              (click)="play()"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"
+                ></path>
+              </svg>
+              Play
+            </button>
+
+            <button
+              class="btn btn-sm btn-warning gap-2"
+              [disabled]="!svgReady"
+              (click)="pause()"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  d="M5.75 1.5A.75.75 0 005 2.25v15.5a.75.75 0 001.5 0V2.25A.75.75 0 005.75 1.5zm8.5 0A.75.75 0 0013 2.25v15.5a.75.75 0 001.5 0V2.25a.75.75 0 00-1.5 0z"
+                ></path>
+              </svg>
+              Pause
+            </button>
+
+            <button
+              class="btn btn-sm btn-accent gap-2"
+              [disabled]="!svgReady"
+              (click)="resume()"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"
+                ></path>
+              </svg>
+              Resume
+            </button>
+
+            <button
+              class="btn btn-sm btn-ghost gap-2"
+              [disabled]="!svgReady"
+              (click)="restart()"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"
+                ></path>
+                <path d="M21 3v5h-5"></path>
+                <path
+                  d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"
+                ></path>
+                <path d="M3 21v-5h5"></path>
+              </svg>
+              Restart
+            </button>
+          </div>
+        </div>
+
+        <!-- NARRATION SCRIPT -->
+        <div
+          class="bg-base-100 rounded-lg p-6 shadow-lg border border-gray-200"
+        >
+          <div class="flex items-center justify-between mb-4">
+            <h3
+              class="text-sm font-semibold text-base-content/60 uppercase tracking-wider"
+            >
+              Narration Transcript
+            </h3>
+            <span class="badge badge-outline badge-sm"
+              >{{ narrationScript.length }} chars</span
+            >
+          </div>
+
+          <div
+            *ngIf="narrationScript; else noTranscript"
+            class="transcript-content"
+          >
+            <pre>{{ narrationScript }}</pre>
+          </div>
+
+          <ng-template #noTranscript>
+            <p class="text-sm text-base-content/60">
+              Generate or load a diagram to view the script here while listening.
+            </p>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Theory Input -->
+      <div class="lg:col-span-1">
+        <div
+          class="bg-base-100 rounded-lg p-6 shadow-lg border border-gray-200 sticky top-6"
+        >
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-base-content">
+              Theory Input
+            </h2>
+            <span class="badge badge-outline badge-sm"
+              >{{ theoryText.length }}/200</span
+            >
+          </div>
+
+          <!-- Document Selector -->
+          <div class="form-control mb-4">
+            <label class="label">
+              <span class="label-text text-sm">Select Document</span>
+            </label>
+            <app-document-selector></app-document-selector>
+          </div>
+
+          <!-- Saved Animations -->
+          <div class="form-control mb-4">
+            <label class="label">
+              <span class="label-text text-sm">Saved Animations</span>
+            </label>
+            <select
+              class="select select-bordered w-full text-sm"
+              [(ngModel)]="selectedDiagramId"
+              (change)="loadSelectedDiagram()"
+              [disabled]="loadingList || !savedDiagrams.length"
+            >
+              <option value="">Select a saved animation</option>
+              <option
+                *ngFor="let diagram of savedDiagrams"
+                [value]="diagram.diagramId"
+              >
+                {{ diagram.topic || diagram.documentName || "Untitled" }}
+              </option>
+            </select>
+            <p *ngIf="!savedDiagrams.length" class="text-xs text-base-content/60 mt-2">
+              No saved animations yet.
+            </p>
+          </div>
+
+          <!-- Voice Selection -->
+          <div class="form-control mb-4">
+            <label class="label">
+              <span class="label-text text-sm">Voice</span>
+            </label>
+            <div
+              class="voice-grid is-scrollable"
+              role="radiogroup"
+              aria-label="Voice"
+            >
+              <button
+                *ngFor="let voice of voices"
+                class="voice-card"
+                type="button"
+                [class.is-selected]="selectedVoiceId === voice.id"
+                [attr.aria-pressed]="selectedVoiceId === voice.id"
+                (click)="selectedVoiceId = voice.id"
+              >
+                <span class="voice-avatar" [style.--voice-hue]="voice.hue"></span>
+                <span class="voice-text">
+                  <span class="voice-name">{{ voice.name }}</span>
+                  <span class="voice-desc">
+                    {{ voice.gender === "F" ? "Female" : "Male" }} &middot;
+                    {{ voice.ageGroup }}
+                  </span>
+                </span>
+              </button>
+            </div>
+            <div class="mt-3">
+              <button
+                class="btn btn-sm btn-outline"
+                type="button"
+                [disabled]="previewLoading"
+                (click)="previewVoice()"
+              >
+                {{ previewLoading ? "Loading..." : "Try Voice" }}
+              </button>
+            </div>
+            <audio
+              *ngIf="previewUrl"
+              class="w-full mt-2"
+              controls
+              [src]="previewUrl"
+            ></audio>
+          </div>
+
+          <textarea
+            [(ngModel)]="theoryText"
+            name="theoryText"
+            placeholder="Paste your theory notes, concepts, or explanations here..."
+            class="textarea textarea-bordered w-full h-64 resize-none focus:outline-none focus:border-primary text-sm font-mono"
+            maxlength="200"
+          >
+          </textarea>
+
+          <p class="text-xs text-base-content/60 mt-2 mb-4">
+            Supported: Text, concepts, explanations (up to 200 characters)
+          </p>
+
+          <div class="flex flex-col gap-2">
+            <button
+              class="btn btn-secondary gap-2 w-full"
+              [disabled]="
+                !theoryText.trim() || loading || !documentService.hasDocument()
+              "
+              (click)="createVideo()"
+            >
+              <svg
+                *ngIf="!loading"
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+              </svg>
+              {{ loading ? "Generating..." : "Generate Video" }}
+            </button>
+
+            <button
+              class="btn btn-ghost btn-sm"
+              [disabled]="!theoryText.trim()"
+              (click)="theoryText = ''"
+            >
+              Clear
+            </button>
+          </div>
+
+          <!-- Quick Tips -->
+          <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
+            <p class="text-xs font-semibold text-blue-900 mb-2">💡 Tips:</p>
+            <ul class="text-xs text-blue-800 space-y-1 list-disc list-inside">
+              <li>Be specific with concepts</li>
+              <li>Include key terms</li>
+              <li>Describe relationships</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

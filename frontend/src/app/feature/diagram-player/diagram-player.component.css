@@ -1,0 +1,71 @@
+/* SVG Transform Origin for Mermaid Animations */
+svg g.node {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Button Disabled States */
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Progress/Status Alerts */
+.alert {
+  transition: all 300ms ease;
+}
+
+/* Loading Spinner */
+.loading-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Disabled SVG Icons in Buttons */
+button:disabled svg {
+  opacity: 0.6;
+}
+
+/* Smooth transitions for diagram container */
+#diagram {
+  transition: color 300ms ease, background-color 300ms ease,
+    border-color 300ms ease;
+}
+
+/* Character Counter Badge */
+.badge-outline {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-family: 'Fira Code', 'Consolas', monospace;
+}
+
+/* Sticky Thread for Input Panel on Scroll */
+@media (max-width: 1024px) {
+  .sticky {
+    position: relative;
+    top: auto;
+  }
+}
+
+.transcript-content {
+  border-radius: 0.5rem;
+  border: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+  background: color-mix(in oklab, currentColor 6%, transparent);
+  padding: 1rem;
+  max-height: 18rem;
+  max-width: 100%;
+  overflow: auto;
+}
+
+.transcript-content pre {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.625;
+  font-size: 0.875rem;
+  color: inherit;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-family: 'Fira Code', 'Consolas', monospace;
+}

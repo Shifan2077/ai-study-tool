@@ -1,0 +1,309 @@
+<section class="min-h-screen bg-base-200 px-4 py-15 lg:px-10 lg:py-6">
+  <div class="max-w-7xl mx-auto space-y-8">
+    <!-- Header (Hidden when viewing diagram) -->
+    @if (!diagramGenerated()) {
+      <div class="space-y-2 text-center">
+        <h1
+          class="text-4xl sm:text-5xl font-bold text-base-content font-secondary"
+        >
+          Generate Diagrams
+        </h1>
+        <p class="text-base-content/70 text-lg">
+          Create explanatory diagrams from your documents using AI
+        </p>
+      </div>
+    }
+
+    <!-- Back Button (Shown when viewing diagram from list) -->
+    @if (diagramGenerated() && viewingFromList()) {
+      <div>
+        <button type="button" class="btn btn-ghost gap-2" (click)="resetView()">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          Back to diagrams list
+        </button>
+      </div>
+    }
+
+    <!-- Previously Generated Diagrams Section (Hidden when viewing diagram) -->
+    @if (!diagramGenerated()) {
+      <div class="rounded-2xl bg-base-100 border border-base-300/70 p-6">
+        <app-diagram-list
+          (diagramSelected)="onDiagramSelected($event)"
+        ></app-diagram-list>
+      </div>
+
+      <!-- Divider -->
+      <div class="divider text-base-content/50">OR GENERATE A NEW DIAGRAM</div>
+    }
+
+    <!-- Main Content -->
+    <div
+      [ngClass]="{
+        'grid grid-cols-1 lg:grid-cols-2 gap-6': !diagramGenerated(),
+        'w-full': diagramGenerated(),
+      }"
+    >
+      <!-- Left Column: Input and Summary (Hidden when diagram is generated) -->
+      @if (!diagramGenerated()) {
+        <div class="space-y-4">
+          <!-- Document Status Card -->
+          <div class="rounded-2xl bg-base-100 border border-base-300/70 p-6">
+            <h2 class="font-semibold text-base-content mb-3">
+              Current Document
+            </h2>
+            @if (hasDocument()) {
+              <div
+                class="bg-base-200/50 rounded-lg p-4 border border-base-300/50"
+              >
+                <p class="text-sm font-medium text-base-content">
+                  {{ currentDocument()?.fileName }}
+                </p>
+              </div>
+            } @else {
+              <div class="alert alert-warning">
+                <lucide-icon [img]="AlertCircle" class="w-5 h-5"></lucide-icon>
+                <span>Please upload a document from the chat page first</span>
+              </div>
+            }
+          </div>
+
+          <!-- Input Form -->
+          <div
+            class="rounded-2xl bg-base-100 border border-base-300/70 p-6 space-y-4"
+          >
+            <h2 class="font-semibold text-base-content">Diagram Description</h2>
+
+            @if (error()) {
+              <div class="alert alert-error">
+                <lucide-icon [img]="AlertCircle" class="w-5 h-5"></lucide-icon>
+                <span>{{ error() }}</span>
+              </div>
+            }
+
+            <div class="space-y-2">
+              <label class="label">
+                <span class="label-text font-medium">Enter your prompt</span>
+              </label>
+              <textarea
+                class="textarea textarea-bordered w-full focus:outline-none focus:textarea-primary rounded-xl"
+                [ngModel]="prompt()"
+                (ngModelChange)="onPromptInput($event)"
+                [disabled]="!hasDocument() || isLoading()"
+                maxlength="200"
+                rows="4"
+              ></textarea>
+              <p class="text-xs text-base-content/50">
+                Maximum 200 characters. Be specific about what diagram you need.
+              </p>
+            </div>
+
+            <div class="flex justify-center">
+              <button
+                class="btn btn-primary"
+                (click)="generateDiagram()"
+                [disabled]="isSubmitDisabled() || !hasDocument()"
+                type="button"
+              >
+                @if (isLoading()) {
+                  <lucide-icon
+                    [img]="Loader2"
+                    class="w-4 h-4 animate-spin"
+                  ></lucide-icon>
+                }
+                <span>{{
+                  isLoading() ? "Generating..." : "Generate Diagram"
+                }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Right Column: Diagram Preview/Code and Summary -->
+      @if (diagramGenerated()) {
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          <!-- Summary Card - 1 column on large screens -->
+          <div
+            class="summary-card rounded-2xl bg-base-100 border border-base-300/70 p-6 space-y-4 lg:col-span-2"
+          >
+            <h2 class="font-semibold text-base-content">Summary</h2>
+            <div
+              class="bg-base-200/30 rounded-lg p-4 text-sm leading-relaxed text-base-content/80 max-h-[600px] overflow-y-auto"
+            >
+              {{ generatedDiagram()!.summary }}
+            </div>
+          </div>
+
+          <!-- Diagram Container - 3 columns on large screens -->
+          <div
+            class="diagram-container rounded-2xl bg-base-100 border border-base-300/70 p-6 space-y-4 lg:col-span-3"
+          >
+            <!-- Toggle Tabs + Controls -->
+            <div
+              class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-base-300"
+            >
+              <div class="flex gap-2">
+                <button
+                  class="px-4 py-2 font-medium text-sm border-b-2 transition-colors"
+                  [ngClass]="{
+                    'border-primary text-primary': showPreview(),
+                    'border-transparent text-base-content/60 hover:text-base-content':
+                      !showPreview(),
+                  }"
+                  (click)="toggleView(true)"
+                  type="button"
+                >
+                  <div class="flex items-center gap-2">
+                    <lucide-icon [img]="Eye" class="w-4 h-4"></lucide-icon>
+                    <span>Preview</span>
+                  </div>
+                </button>
+                <button
+                  class="px-4 py-2 font-medium text-sm border-b-2 transition-colors"
+                  [ngClass]="{
+                    'border-primary text-primary': !showPreview(),
+                    'border-transparent text-base-content/60 hover:text-base-content':
+                      showPreview(),
+                  }"
+                  (click)="toggleView(false)"
+                  type="button"
+                >
+                  <div class="flex items-center gap-2">
+                    <lucide-icon [img]="Code2" class="w-4 h-4"></lucide-icon>
+                    <span>Code</span>
+                  </div>
+                </button>
+              </div>
+
+              <!-- Zoom and Fullscreen Controls -->
+              @if (showPreview()) {
+                <div class="flex items-center gap-2">
+                  <button
+                    class="btn btn-ghost btn-sm gap-1"
+                    (click)="zoomOutDiagram()"
+                    title="Zoom Out"
+                    type="button"
+                  >
+                    <lucide-icon [img]="ZoomOut" class="w-4 h-4"></lucide-icon>
+                  </button>
+                  <span class="text-xs font-medium min-w-12 text-center">
+                    {{ zoomLevel() }}%
+                  </span>
+                  <button
+                    class="btn btn-ghost btn-sm gap-1"
+                    (click)="zoomInDiagram()"
+                    title="Zoom In"
+                    type="button"
+                  >
+                    <lucide-icon [img]="ZoomIn" class="w-4 h-4"></lucide-icon>
+                  </button>
+                  <div class="divider divider-horizontal mx-1"></div>
+                  <button
+                    class="btn btn-ghost btn-sm gap-1"
+                    (click)="toggleFullscreen()"
+                    title="Fullscreen"
+                    type="button"
+                  >
+                    <lucide-icon
+                      [img]="isFullscreen() ? Minimize : Maximize"
+                      class="w-4 h-4"
+                    ></lucide-icon>
+                  </button>
+                </div>
+              }
+            </div>
+
+            <!-- Preview Content -->
+            <div class="space-y-4 min-h-[400px] flex flex-col">
+              @if (showPreview()) {
+                <!-- Mermaid Diagram Preview -->
+                <div
+                  #diagramPreviewContainer
+                  class="mermaid-preview-container flex-1 overflow-auto bg-base-200/30 rounded-lg p-4 flex items-center justify-center"
+                >
+                  <div
+                    class="mermaid-diagram-inner"
+                    [style]="
+                      'transform: ' +
+                      transformStyle() +
+                      '; transform-origin: center center;'
+                    "
+                  >
+                    <div id="mermaid-diagram"></div>
+                  </div>
+                </div>
+              } @else {
+                <!-- Code Display -->
+                <div class="flex flex-col">
+                  <div
+                    class="flex-1 bg-base-900/50 rounded-lg p-4 overflow-auto font-mono text-sm text-base-content/80"
+                  >
+                    <pre class="whitespace-pre-wrap break-words">{{
+                      generatedDiagram()!.mermaidCode
+                    }}</pre>
+                  </div>
+                  <div class="flex items-center justify-center">
+                    <button
+                      class="btn btn-outline btn-sm mt-3"
+                      (click)="copyCode()"
+                      [disabled]="isCodeCopied()"
+                      type="button"
+                    >
+                      @if (isCodeCopied()) {
+                        <lucide-icon
+                          [img]="Check"
+                          class="w-4 h-4"
+                        ></lucide-icon>
+                        <span>Copied!</span>
+                      } @else {
+                        <span>Copy Code</span>
+                      }
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      } @else if (!hasDocument()) {
+        <!-- Empty State: No Document -->
+        <div
+          class="hidden lg:flex rounded-2xl bg-base-100 border border-base-300/70 p-6 items-center justify-center min-h-[500px]"
+        >
+          <div class="text-center space-y-3">
+            <lucide-icon
+              [img]="AlertCircle"
+              class="w-12 h-12 text-base-content/40 mx-auto"
+            ></lucide-icon>
+            <p class="text-base-content/60">
+              Upload a document to generate diagrams
+            </p>
+          </div>
+        </div>
+      } @else {
+        <!-- Empty State: No Diagram Generated -->
+        <div
+          class="hidden lg:flex rounded-2xl bg-base-100 border border-base-300/70 p-6 items-center justify-center min-h-[500px]"
+        >
+          <div class="text-center space-y-3">
+            <p class="text-base-content/60">
+              Enter a prompt and click "Generate Diagram" to get started
+            </p>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

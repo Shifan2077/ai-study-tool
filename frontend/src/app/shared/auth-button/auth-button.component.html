@@ -1,0 +1,53 @@
+@if (auth.isAuthenticated$ | async) {
+  <button
+    class="btn btn-primary text-shadow-md shadow-lg"
+    (click)="
+      auth.logout({ logoutParams: { returnTo: document.location.origin } })
+    "
+  >
+    Log Out
+  </button>
+} @else {
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+    <button class="btn btn-primary text-shadow-md shadow-lg" (click)="login()">
+      Log In
+    </button>
+
+    <div class="dropdown dropdown-end" [class.dropdown-open]="isSignupOpen()">
+      <button
+        class="btn btn-outline text-shadow-md shadow-lg"
+        (click)="openSignup()"
+      >
+        Sign Up
+      </button>
+
+      <div
+        class="dropdown-content z-[60] mt-3 w-72 rounded-2xl border border-base-300 bg-base-100 p-4 shadow-xl"
+      >
+        <div class="space-y-1">
+          <p class="text-xs uppercase tracking-[0.2em] text-base-content/60">
+            Create account
+          </p>
+          <h3 class="text-lg font-semibold text-base-content">
+            Choose your role
+          </h3>
+          <p class="text-sm text-base-content/60">
+            Existing users should use Log In.
+          </p>
+        </div>
+
+        <div class="mt-4 grid gap-2">
+          <button class="btn btn-primary justify-start" (click)="signup('STUDENT')">
+            Continue as Student
+          </button>
+          <button class="btn btn-outline justify-start" (click)="signup('TEACHER')">
+            Continue as Teacher
+          </button>
+          <button class="btn btn-ghost btn-sm mt-1" (click)="closeSignup()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

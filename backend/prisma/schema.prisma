@@ -8,21 +8,200 @@ datasource db {
 }
 
 model User {
-  id       Int       @id @default(autoincrement())
-  email    String    @unique
-  name     String?
-  password String
-  salt     String
-  products Product[]
+  userId         String          @id
+  email          String          @unique
+  userName       String?
+  provider       String
+  picture        String?
+  role           UserRole        @default(STUDENT)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  documents      Document[]
+  quizzes        Quiz[]
+  flashcardDecks FlashcardDeck[]
+  diagrams       Diagram[]
+  podcasts       Podcast[]
+  quizAssignments QuizAssignment[] @relation("StudentQuizAssignments")
+  teacherLinks   TeacherStudent[] @relation("TeacherStudents")
+  studentLinks   TeacherStudent[] @relation("StudentTeachers")
 }
 
-model Product {
-  id        Int      @id @default(autoincrement())
-  createAt  DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  title     String   @db.VarChar(255)
-  content   String?
-  price     Float
-  owner     User     @relation(fields: [ownerId], references: [id])
-  ownerId   Int
+model TeacherStudent {
+  teacherStudentId String   @id @default(uuid())
+  teacherId        String
+  studentId        String
+  createdAt        DateTime @default(now())
+
+  teacher User @relation("TeacherStudents", fields: [teacherId], references: [userId], onDelete: Cascade)
+  student User @relation("StudentTeachers", fields: [studentId], references: [userId], onDelete: Cascade)
+
+  @@unique([teacherId, studentId])
+  @@index([teacherId])
+  @@index([studentId])
+}
+
+model Document {
+  documentId String   @id
+  userId     String
+  fileName   String
+  uploadedAt DateTime @default(now())
+  quizzes    Quiz[]
+
+  user           User            @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  flashcardDecks FlashcardDeck[]
+  diagrams       Diagram[]
+  podcasts       Podcast[]
+
+  @@index([userId])
+}
+
+model Quiz {
+  quizId     String         @id @default(uuid())
+  userId     String
+  documentId String
+  difficulty Difficulty
+  createdAt  DateTime       @default(now())
+  questions  QuizQuestion[]
+  sharedWith String[]       @default([])
+  assignments QuizAssignment[]
+
+  user User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  doc  Document @relation(fields: [documentId], references: [documentId], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([documentId])
+}
+
+model QuizAssignment {
+  assignmentId   String   @id @default(uuid())
+  quizId         String
+  studentId      String
+  assignedAt     DateTime @default(now())
+  completedAt    DateTime?
+  score          Int?
+  totalQuestions Int?
+
+  quiz     Quiz @relation(fields: [quizId], references: [quizId], onDelete: Cascade)
+  student  User @relation("StudentQuizAssignments", fields: [studentId], references: [userId], onDelete: Cascade)
+
+  @@unique([quizId, studentId])
+  @@index([quizId])
+  @@index([studentId])
+}
+
+model QuizQuestion {
+  questionId String     @id @default(uuid())
+  quizId     String
+  subject    String
+  topic      String
+  concept    String
+  difficulty Difficulty
+  stem       String
+  answer     String
+  choices    Choice[]
+
+  quiz Quiz @relation(fields: [quizId], references: [quizId], onDelete: Cascade)
+
+  @@index([quizId])
+}
+
+model Choice {
+  choiceId   String  @id @default(uuid())
+  questionId String
+  label      String
+  text       String
+  helper     String?
+
+  question QuizQuestion @relation(fields: [questionId], references: [questionId], onDelete: Cascade)
+
+  @@index([questionId])
+}
+
+enum Difficulty {
+  Foundation
+  Core
+  Challenge
+}
+
+model Flashcard {
+  cardId     String              @id @default(uuid())
+  deckId     String
+  deck       String
+  subject    String
+  question   String
+  answer     String
+  difficulty FlashcardDifficulty
+
+  flashcardDeck FlashcardDeck @relation(fields: [deckId], references: [deckId], onDelete: Cascade)
+
+  @@index([deckId])
+}
+
+model FlashcardDeck {
+  deckId     String              @id @default(uuid())
+  userId     String
+  documentId String
+  difficulty FlashcardDifficulty
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+  flashcards Flashcard[]
+  sharedWith String[]            @default([])
+
+  user User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  doc  Document @relation(fields: [documentId], references: [documentId], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([documentId])
+}
+
+enum FlashcardDifficulty {
+  Easy
+  Medium
+  Hard
+}
+
+model Diagram {
+  diagramId   String   @id @default(uuid())
+  userId      String
+  documentId  String?
+  mermaidCode String   @db.Text
+  summary     String   @db.Text
+  topic       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user     User      @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  document Document? @relation(fields: [documentId], references: [documentId], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([documentId])
+}
+
+model Podcast {
+  podcastId  String        @id @default(uuid())
+  userId     String
+  documentId String
+  voiceId    String?
+  audioUrl   String?
+  duration   Int?
+  status     PodcastStatus @default(PENDING)
+  createdAt  DateTime      @default(now())
+
+  user User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  doc  Document @relation(fields: [documentId], references: [documentId], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([documentId])
+}
+
+enum PodcastStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum UserRole {
+  STUDENT
+  TEACHER
 }

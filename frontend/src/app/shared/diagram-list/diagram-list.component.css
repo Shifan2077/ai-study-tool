@@ -1,0 +1,49 @@
+.diagram-list-container {
+  position: relative;
+}
+
+.grid {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--bc) / 0.2) transparent;
+}
+
+.grid::-webkit-scrollbar {
+  width: 6px;
+}
+
+.grid::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.grid::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--bc) / 0.2);
+  border-radius: 3px;
+}
+
+.grid::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--bc) / 0.3);
+}
+
+.diagram-container {
+  min-height: 300px;
+  max-height: 600px;
+}
+
+.diagram-container :global(svg) {
+  max-width: 100%;
+  height: auto;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .diagram-container {
+    min-height: 200px;
+  }
+}

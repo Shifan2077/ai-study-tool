@@ -1,0 +1,803 @@
+<section class="min-h-screen bg-base-200 px-4 py-15 lg:px-10 lg:py-6">
+  @if (!optedIn()) {
+    <!-- Welcome Screen -->
+    <div class="min-h-screen flex items-center justify-center">
+      <div class="max-w-7xl mx-auto w-full space-y-8">
+        <!-- Header -->
+        <div class="text-center space-y-4">
+          <h1
+            class="text-4xl sm:text-5xl font-bold text-base-content font-secondary"
+          >
+            Quiz Study Session
+          </h1>
+          <p class="text-base-content/70 text-lg">
+            Test your knowledge with AI-generated quizzes
+          </p>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="grid lg:grid-cols-5 gap-6">
+          <!-- Left Column: Previously Generated Quizzes -->
+          <div class="lg:col-span-3">
+            <div
+              class="rounded-2xl bg-base-100 border border-base-300/70 p-6 space-y-4 h-full"
+            >
+              <h2 class="font-semibold text-base-content text-lg">
+                Previously Generated Quizzes
+              </h2>
+
+              @if (isLoadingList()) {
+                <div
+                  class="flex items-center gap-2 text-sm text-base-content/70"
+                >
+                  <lucide-icon
+                    [img]="Loader2"
+                    class="w-4 h-4 animate-spin"
+                  ></lucide-icon>
+                  <span>Loading saved quizzes...</span>
+                </div>
+              } @else if (listError()) {
+                <div class="alert alert-error">
+                  <lucide-icon
+                    [img]="AlertCircle"
+                    class="w-5 h-5"
+                  ></lucide-icon>
+                  <span>{{ listError() }}</span>
+                </div>
+              } @else if (quizList().length === 0) {
+                <div
+                  class="flex flex-col items-center justify-center py-12 text-center"
+                >
+                  <lucide-icon
+                    [img]="GraduationCap"
+                    class="w-16 h-16 text-base-content/20 mb-4"
+                  ></lucide-icon>
+                  <p class="text-base-content/70 mb-2">No saved quizzes yet</p>
+                  <p class="text-sm text-base-content/50">
+                    Generate your first quiz to get started
+                  </p>
+                </div>
+              } @else {
+                <div class="space-y-3 max-h-[600px] overflow-y-auto pr-2">
+                  @for (quiz of quizList(); track quiz.quizId) {
+                    <div
+                      class="flex flex-col gap-3 rounded-xl border border-base-300/70 p-4 hover:border-primary/50 transition-colors cursor-pointer"
+                    >
+                      <div class="space-y-1">
+                        <div class="font-semibold text-base-content">
+                          {{ quiz.documentName }}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                          <span
+                            class="badge badge-outline"
+                            [ngClass]="difficultyTone(quiz.difficulty)"
+                          >
+                            {{ quiz.difficulty }}
+                          </span>
+                          <span class="text-base-content/60">
+                            {{ quiz.createdAt | date: "mediumDate" }}
+                          </span>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        @if (isTeacher()) {
+                          <button
+                            class="btn btn-outline btn-sm flex-1"
+                            type="button"
+                            (click)="openShare(quiz)"
+                          >
+                            Assign
+                          </button>
+                        }
+                        <button
+                          class="btn btn-primary btn-sm flex-1"
+                          type="button"
+                          (click)="loadQuizById(quiz.quizId)"
+                          [disabled]="isLoadingSelection()"
+                        >
+                          @if (isLoadingSelection()) {
+                            <lucide-icon
+                              [img]="Loader2"
+                              class="w-4 h-4 animate-spin"
+                            ></lucide-icon>
+                          }
+                          <span>Start Quiz</span>
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Right Column: Generation Form + Features -->
+          <div class="lg:col-span-2 space-y-6">
+            <!-- Input Form -->
+
+            <div
+              class="rounded-2xl bg-base-100 border border-base-300/70 p-6 space-y-4"
+            >
+              <h2 class="font-semibold text-base-content text-lg">
+                Generate Quiz from Document
+              </h2>
+
+              <!-- Document Selector -->
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text">Select Document</span>
+                </label>
+                <app-document-selector></app-document-selector>
+              </div>
+
+              <div class="space-y-4">
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div class="form-control">
+                    <label class="label">
+                      <span class="label-text">Number of Questions</span>
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      max="20"
+                      class="input input-bordered w-full"
+                      [(ngModel)]="questionCount"
+                      [disabled]="isLoading()"
+                    />
+                  </div>
+                  <div class="form-control">
+                    <label class="label">
+                      <span class="label-text">Difficulty Level</span>
+                    </label>
+                    <select
+                      class="select select-bordered w-full"
+                      [(ngModel)]="difficulty"
+                      [disabled]="isLoading()"
+                    >
+                      <option value="Foundation">Foundation</option>
+                      <option value="Core">Core</option>
+                      <option value="Challenge">Challenge</option>
+                    </select>
+                  </div>
+                </div>
+                @if (error()) {
+                  <div class="alert alert-error">
+                    <lucide-icon
+                      [img]="AlertCircle"
+                      class="w-5 h-5"
+                    ></lucide-icon>
+                    <span>{{ error() }}</span>
+                  </div>
+                }
+                <button
+                  class="btn btn-primary btn-block"
+                  type="button"
+                  (click)="generateQuiz()"
+                  [disabled]="isLoading() || !documentService.hasDocument()"
+                >
+                  @if (isLoading()) {
+                    <lucide-icon
+                      [img]="Loader2"
+                      class="w-5 h-5 animate-spin"
+                    ></lucide-icon>
+                    <span>Generating Quiz...</span>
+                  } @else {
+                    <span>Generate Quiz</span>
+                    <lucide-icon [img]="Sparkles" class="w-5 h-5"></lucide-icon>
+                  }
+                </button>
+              </div>
+            </div>
+
+            <!-- Features -->
+            <div class="rounded-2xl bg-base-100 border border-base-300/70 p-6">
+              <h3 class="font-semibold text-base-content mb-4">Features</h3>
+              <div class="space-y-3">
+                <div class="flex items-start gap-3">
+                  <lucide-icon
+                    [img]="CheckCircle2"
+                    class="w-5 h-5 text-primary flex-shrink-0 mt-0.5"
+                  ></lucide-icon>
+                  <div>
+                    <p class="font-medium text-base-content text-sm">
+                      Multiple Difficulty Levels
+                    </p>
+                    <p class="text-xs text-base-content/60">
+                      Foundation, Core, and Challenge
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <lucide-icon
+                    [img]="CircleHelp"
+                    class="w-5 h-5 text-accent flex-shrink-0 mt-0.5"
+                  ></lucide-icon>
+                  <div>
+                    <p class="font-medium text-base-content text-sm">
+                      Smart Hints
+                    </p>
+                    <p class="text-xs text-base-content/60">
+                      Helpful hints for tricky questions
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <lucide-icon
+                    [img]="GraduationCap"
+                    class="w-5 h-5 text-warning flex-shrink-0 mt-0.5"
+                  ></lucide-icon>
+                  <div>
+                    <p class="font-medium text-base-content text-sm">
+                      Instant Scoring
+                    </p>
+                    <p class="text-xs text-base-content/60">
+                      See your score immediately after submission
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Difficulty Breakdown -->
+            <div
+              class="rounded-2xl bg-base-100 border border-base-300/70 p-6 space-y-3"
+            >
+              <p class="font-semibold text-base-content mb-4">
+                📊 Difficulty Breakdown
+              </p>
+              <div class="space-y-2">
+                @for (
+                  difficulty of ["Foundation", "Core", "Challenge"];
+                  track difficulty
+                ) {
+                  <div class="flex items-center justify-between text-sm">
+                    <div class="flex items-center gap-2">
+                      <span
+                        class="badge"
+                        [ngClass]="{
+                          'badge-info': difficulty === 'Foundation',
+                          'badge-primary': difficulty === 'Core',
+                          'badge-warning': difficulty === 'Challenge',
+                        }"
+                      >
+                        {{ difficulty }}
+                      </span>
+                      <span class="text-base-content/70">
+                        {{
+                          (questionSet() | slice: 0 | keyvalue).length
+                        }}
+                        questions
+                      </span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <app-share-resource
+          [isOpen]="isShareOpen()"
+          [resourceId]="shareQuizId()"
+          resourceType="quiz"
+          [title]="shareQuizTitle()"
+          (closed)="closeShare()"
+          (shared)="handleShared()"
+        ></app-share-resource>
+
+        <!-- Action Button -->
+        <!-- <div class="flex flex-col sm:flex-row gap-4">
+        <button
+          class="btn btn-primary btn-lg flex-1"
+          type="button"
+          (click)="startSession()"
+        >
+          Start Quiz
+          <lucide-icon [img]="ArrowRight" class="w-5 h-5"></lucide-icon>
+        </button>
+      </div> -->
+      </div>
+    </div>
+  } @else {
+    <!-- Quiz Session -->
+    <div class="max-w-6xl mx-auto space-y-6 pt-10 sm:pt-0">
+      <div
+        class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
+      >
+        <div class="flex flex-wrap items-center gap-2">
+          <div
+            class="badge badge-lg gap-2 bg-primary/10 text-primary border-primary/30"
+          >
+            <lucide-icon [img]="GraduationCap" class="w-4 h-4"></lucide-icon>
+            {{ currentQuestion().subject }}
+          </div>
+          @if (activeQuizAssignedToMe()) {
+            <div class="badge badge-outline">
+              Assigned quiz
+            </div>
+          }
+          @if (activeQuizCompletedAt()) {
+            <div class="badge badge-success badge-outline">
+              Completed
+            </div>
+          }
+        </div>
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 text-sm text-base-content/70"
+        >
+          <div class="flex items-center gap-2">
+            <lucide-icon
+              [img]="CheckCircle2"
+              class="w-4 h-4 text-primary"
+            ></lucide-icon>
+            <span>{{ attemptedCount() }} attempted</span>
+          </div>
+          <button
+            class="btn btn-ghost btn-sm gap-2"
+            type="button"
+            (click)="exitSession()"
+            aria-label="Exit quiz"
+          >
+            <lucide-icon [img]="ArrowLeft" class="w-4 h-4"></lucide-icon>
+            Exit
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="quiz-card border border-base-300/70 shadow-xl rounded-3xl overflow-hidden bg-base-100"
+      >
+        <div
+          class="grid"
+          [ngClass]="{
+            'grid-cols-1 lg:grid-cols-[1.3fr_0.8fr]': !submitted(),
+            'grid-cols-1': submitted(),
+          }"
+        >
+          <div
+            class="p-6 lg:p-8 space-y-6"
+            [ngClass]="{ 'max-w-5xl mx-auto': submitted() }"
+          >
+            <div
+              class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between"
+            >
+              <div class="space-y-1">
+                <p
+                  class="text-xs uppercase tracking-[0.14em] text-base-content/60"
+                >
+                  {{ currentQuestion().concept }}
+                </p>
+                <h1
+                  class="text-xl lg:text-3xl font-bold leading-tight text-base-content"
+                >
+                  {{ currentQuestion().stem }}
+                </h1>
+              </div>
+              <span
+                class="badge badge-outline badge-lg gap-2 self-start"
+                [ngClass]="difficultyTone(currentQuestion().difficulty)"
+              >
+                <lucide-icon [img]="CircleHelp" class="w-4 h-4"></lucide-icon>
+                {{ currentQuestion().difficulty }}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              @for (choice of currentQuestion().choices; track choice.id) {
+                <button
+                  class="choice-pill w-full h-full text-left"
+                  type="button"
+                  [class.choice-selected]="isselected(choice.id)"
+                  (click)="selectChoice(choice.id)"
+                >
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="h-11 w-11 rounded-xl bg-base-100 border border-base-300 flex items-center justify-center text-sm font-semibold text-base-content/80"
+                      >
+                        {{ choice.label }}
+                      </div>
+                      <div class="space-y-1">
+                        <p class="font-semibold text-base-content">
+                          {{ choice.text }}
+                        </p>
+                        @if (choice.helper) {
+                          <p class="text-sm text-base-content/60">
+                            {{ choice.helper }}
+                          </p>
+                        }
+                      </div>
+                    </div>
+                    <div class="shrink-0 text-primary">
+                      @if (isselected(choice.id)) {
+                        <lucide-icon
+                          [img]="CheckCircle2"
+                          class="w-5 h-5"
+                        ></lucide-icon>
+                      } @else {
+                        <lucide-icon
+                          [img]="Circle"
+                          class="w-5 h-5 text-base-content/30"
+                        ></lucide-icon>
+                      }
+                    </div>
+                  </div>
+                </button>
+              }
+            </div>
+
+            <div
+              class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pt-2"
+            >
+              <div class="flex items-center gap-3">
+                <button
+                  class="btn btn-ghost btn-sm gap-2"
+                  (click)="goPrev()"
+                  [disabled]="isFirst()"
+                >
+                  <lucide-icon [img]="ArrowLeft" class="w-4 h-4"></lucide-icon>
+                  Previous
+                </button>
+                @if (!isLast()) {
+                  <button
+                    class="btn btn-primary btn-sm gap-2"
+                    (click)="goNext()"
+                  >
+                    Next
+                    <lucide-icon
+                      [img]="ArrowRight"
+                      class="w-4 h-4"
+                    ></lucide-icon>
+                  </button>
+                } @else {
+                  <button
+                    class="btn btn-primary btn-sm gap-2"
+                    (click)="submitQuiz()"
+                  >
+                    Submit
+                    <lucide-icon
+                      [img]="ArrowRight"
+                      class="w-4 h-4"
+                    ></lucide-icon>
+                  </button>
+                }
+              </div>
+            </div>
+
+            @if (submitted()) {
+              <div class="space-y-4">
+                <div
+                  class="rounded-2xl border border-base-300/70 bg-base-100 p-4 shadow-sm flex items-center justify-between"
+                >
+                  <div>
+                    <p
+                      class="text-xs uppercase tracking-[0.12em] text-base-content/60"
+                    >
+                      Quiz score
+                    </p>
+                    <p class="text-lg font-semibold text-base-content">
+                      {{ score() }} / {{ totalQuestions() }}
+                    </p>
+                  </div>
+                  <div class="text-sm text-base-content/70">
+                    Attempted: {{ attemptedCount() }}
+                  </div>
+                </div>
+
+                @if (activeQuizAssignedToMe()) {
+                  <div class="alert alert-success">
+                    <span>
+                      This submission has been recorded for your teacher.
+                    </span>
+                  </div>
+                }
+
+                <!-- Answer Review Section -->
+                <div
+                  class="rounded-2xl border border-base-300/70 bg-base-100 p-4 lg:p-6 space-y-6"
+                >
+                  <div class="space-y-2">
+                    <h3 class="text-lg font-semibold text-base-content">
+                      Answer Review
+                    </h3>
+                    <div class="flex flex-wrap gap-4 text-sm">
+                      <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 rounded-full bg-success"></div>
+                        <span class="text-base-content/70"
+                          >{{ score() }} Correct</span
+                        >
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 rounded-full bg-error"></div>
+                        <span class="text-base-content/70"
+                          >{{ totalQuestions() - score() }} Incorrect</span
+                        >
+                      </div>
+                    </div>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="space-y-3 divide-y divide-base-300/70">
+                    @for (
+                      question of cards();
+                      track question.id;
+                      let idx = $index
+                    ) {
+                      <div
+                        class="pt-4 first:pt-0"
+                        [ngClass]="{ 'pb-4': !$last }"
+                      >
+                        <!-- Mobile Layout -->
+                        <div class="flex flex-col gap-3 sm:hidden">
+                          <!-- Header: Number + Status -->
+                          <div class="flex items-center justify-between">
+                            <div
+                              class="w-10 h-10 rounded-lg flex items-center justify-center font-semibold text-sm"
+                              [ngClass]="{
+                                'bg-success/10 text-success border border-success/30':
+                                  isAnswerCorrect(idx),
+                                'bg-error/10 text-error border border-error/30':
+                                  !isAnswerCorrect(idx),
+                              }"
+                            >
+                              {{ idx + 1 }}
+                            </div>
+                            @if (isAnswerCorrect(idx)) {
+                              <div
+                                class="flex items-center gap-1.5 text-success text-sm font-semibold"
+                              >
+                                <lucide-icon
+                                  [img]="CheckCircle2"
+                                  class="w-5 h-5"
+                                ></lucide-icon>
+                                <span>Correct</span>
+                              </div>
+                            } @else {
+                              <div
+                                class="flex items-center gap-1.5 text-error text-sm font-semibold"
+                              >
+                                <lucide-icon
+                                  [img]="AlertCircle"
+                                  class="w-5 h-5"
+                                ></lucide-icon>
+                                <span>Wrong</span>
+                              </div>
+                            }
+                          </div>
+
+                          <!-- Question -->
+                          <p
+                            class="font-semibold text-base-content break-words"
+                          >
+                            {{ question.stem }}
+                          </p>
+
+                          <!-- Answers -->
+                          <div class="space-y-2">
+                            <div>
+                              <p
+                                class="text-xs text-base-content/60 font-medium mb-1.5 uppercase tracking-wide"
+                              >
+                                Your answer
+                              </p>
+                              <div
+                                class="rounded-lg p-3 text-sm"
+                                [ngClass]="{
+                                  'bg-success/10 border border-success/30':
+                                    isAnswerCorrect(idx),
+                                  'bg-error/10 border border-error/30':
+                                    !isAnswerCorrect(idx),
+                                }"
+                              >
+                                <p class="text-base-content">
+                                  {{ getUserAnswer(idx) || "Not answered" }}
+                                </p>
+                              </div>
+                            </div>
+
+                            @if (!isAnswerCorrect(idx)) {
+                              <div>
+                                <p
+                                  class="text-xs text-base-content/60 font-medium mb-1.5 uppercase tracking-wide"
+                                >
+                                  Correct answer
+                                </p>
+                                <div
+                                  class="rounded-lg p-3 text-sm bg-success/10 border border-success/30"
+                                >
+                                  <p class="text-base-content font-semibold">
+                                    {{ question.answer }}
+                                  </p>
+                                </div>
+                              </div>
+                            }
+                          </div>
+                        </div>
+
+                        <!-- Desktop Layout -->
+                        <div class="hidden sm:flex gap-4">
+                          <!-- Question Number Badge -->
+                          <div class="flex-shrink-0">
+                            <div
+                              class="w-10 h-10 rounded-lg flex items-center justify-center font-semibold text-sm"
+                              [ngClass]="{
+                                'bg-success/10 text-success border border-success/30':
+                                  isAnswerCorrect(idx),
+                                'bg-error/10 text-error border border-error/30':
+                                  !isAnswerCorrect(idx),
+                              }"
+                            >
+                              {{ idx + 1 }}
+                            </div>
+                          </div>
+
+                          <!-- Question Content -->
+                          <div class="flex-1 min-w-0 space-y-3">
+                            <div class="space-y-2">
+                              <p
+                                class="font-semibold text-base-content break-words"
+                              >
+                                {{ question.stem }}
+                              </p>
+                            </div>
+
+                            <!-- Answer Boxes -->
+                            <div class="space-y-2">
+                              <div>
+                                <p
+                                  class="text-xs text-base-content/60 font-medium mb-1.5 uppercase tracking-wide"
+                                >
+                                  Your answer
+                                </p>
+                                <div
+                                  class="rounded-lg p-3 text-sm"
+                                  [ngClass]="{
+                                    'bg-success/10 border border-success/30':
+                                      isAnswerCorrect(idx),
+                                    'bg-error/10 border border-error/30':
+                                      !isAnswerCorrect(idx),
+                                  }"
+                                >
+                                  <p class="text-base-content">
+                                    {{ getUserAnswer(idx) || "Not answered" }}
+                                  </p>
+                                </div>
+                              </div>
+
+                              @if (!isAnswerCorrect(idx)) {
+                                <div>
+                                  <p
+                                    class="text-xs text-base-content/60 font-medium mb-1.5 uppercase tracking-wide"
+                                  >
+                                    Correct answer
+                                  </p>
+                                  <div
+                                    class="rounded-lg p-3 text-sm bg-success/10 border border-success/30"
+                                  >
+                                    <p class="text-base-content font-semibold">
+                                      {{ question.answer }}
+                                    </p>
+                                  </div>
+                                </div>
+                              }
+                            </div>
+                          </div>
+
+                          <!-- Result Badge -->
+                          <div class="flex-shrink-0 flex justify-end">
+                            @if (isAnswerCorrect(idx)) {
+                              <div
+                                class="flex flex-col items-center gap-1 text-success"
+                              >
+                                <lucide-icon
+                                  [img]="CheckCircle2"
+                                  class="w-6 h-6"
+                                ></lucide-icon>
+                                <span class="text-xs font-semibold uppercase"
+                                  >Correct</span
+                                >
+                              </div>
+                            } @else {
+                              <div
+                                class="flex flex-col items-center gap-1 text-error"
+                              >
+                                <lucide-icon
+                                  [img]="AlertCircle"
+                                  class="w-6 h-6"
+                                ></lucide-icon>
+                                <span class="text-xs font-semibold uppercase"
+                                  >Wrong</span
+                                >
+                              </div>
+                            }
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+
+                  <!-- Summary Footer -->
+                  <div
+                    class="rounded-lg bg-base-200/50 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-sm border border-base-300/30"
+                  >
+                    <div class="text-base-content/70">
+                      <span class="font-semibold text-base-content">{{
+                        score()
+                      }}</span>
+                      out of
+                      <span class="font-semibold text-base-content">{{
+                        totalQuestions()
+                      }}</span>
+                      questions answered correctly
+                    </div>
+                    <div class="text-lg font-semibold text-base-content">
+                      {{ (score() / totalQuestions()) * 100 | number: "0.0" }}%
+                    </div>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          @if (!submitted()) {
+            <aside
+              class="bg-base-200/70 border-t border-base-300/80 lg:border-t-0 lg:border-l p-6 lg:p-7 space-y-5"
+            >
+              <div
+                class="rounded-2xl p-4 bg-gradient-to-br from-primary/15 via-primary/10 to-base-100 border border-primary/15 shadow-inner"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="space-y-1">
+                    <p
+                      class="text-xs text-base-content/70 uppercase tracking-[0.12em]"
+                    >
+                      Progress
+                    </p>
+                    <p class="font-semibold text-base-content">
+                      You are on question {{ currentIndex() + 1 }}
+                    </p>
+                  </div>
+                  <span class="badge badge-primary badge-outline"
+                    >{{ currentIndex() + 1 }}/{{ totalQuestions() }}</span
+                  >
+                </div>
+                <div class="mt-3 h-2 rounded-full bg-base-300">
+                  <div
+                    class="h-2 rounded-full bg-primary"
+                    [style.width.%]="progress()"
+                  ></div>
+                </div>
+              </div>
+
+              <div
+                class="rounded-2xl bg-base-100 border border-base-300/70 p-4 space-y-3 shadow-sm"
+              >
+                <div
+                  class="flex items-center gap-2 text-sm text-base-content/70"
+                >
+                  <lucide-icon
+                    [img]="Sparkles"
+                    class="w-4 h-4 text-warning"
+                  ></lucide-icon>
+                  <span>Quick tip</span>
+                </div>
+                <p class="text-sm text-base-content/80 leading-relaxed">
+                  Look for verbs like "activates", "inhibits", or "stabilizes"
+                  to quickly spot how a signal changes a pathway.
+                </p>
+                <div
+                  class="flex items-center gap-2 text-xs text-base-content/60"
+                >
+                  <lucide-icon
+                    [img]="GraduationCap"
+                    class="w-3 h-3"
+                  ></lucide-icon>
+                  <span>Built for spaced practice</span>
+                </div>
+              </div>
+            </aside>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</section>

@@ -2,18 +2,21 @@
 @import "tailwindcss";
 @plugin "daisyui";
 
+@theme {
+  --color-feature-border: var(--color-feature-border);
+}
+
 @plugin "daisyui/theme" {
   name: "ai-light";
   default: true;
   prefersdark: false;
   color-scheme: "light";
-  --color-base-100: oklch(100% 0 0); /* keep background light */
+  --color-base-100: oklch(100% 0 0);
   --color-base-200: oklch(98% 0 0);
   --color-base-300: oklch(95% 0 0);
   --color-base-content: oklch(21% 0.006 285.885);
-  --color-primary: oklch(45% 0.24 277.023);
+  --color-primary: oklch(0.6043 0.1705 259.59);
   --color-primary-content: oklch(93% 0.034 272.788);
-  --color-primary: oklch(58% 0.233 277.117);
   --color-primary-content: oklch(96% 0.018 272.314);
   --color-accent: oklch(77% 0.152 181.912);
   --color-accent-content: oklch(38% 0.063 188.416);
@@ -29,6 +32,7 @@
   --color-warning-content: oklch(41% 0.112 45.904);
   --color-error: oklch(71% 0.194 13.428);
   --color-error-content: oklch(27% 0.105 12.094);
+  --color-feature-border: oklch(82% 0 0);
   --radius-selector: 2rem;
   --radius-field: 2rem;
   --radius-box: 1rem;
@@ -37,8 +41,6 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
-
-  
 }
 
 @plugin "daisyui/theme" {
@@ -66,6 +68,7 @@
   --color-warning-content: oklch(41% 0.112 45.904);
   --color-error: oklch(71% 0.194 13.428);
   --color-error-content: oklch(27% 0.105 12.094);
+  --color-feature-border: oklch(45.1% 0.027 264.364);
   --radius-selector: 2rem;
   --radius-field: 2rem;
   --radius-box: 1rem;
@@ -79,7 +82,7 @@
 /* Global smooth transitions for theme changes */
 * {
   transition: background-color 0.3s ease, border-color 0.3s ease,
-    color 0.3s ease;
+    color 0.1s ease;
 }
 
 /* Reduce motion for accessibility */
@@ -92,93 +95,85 @@
 /*Background Animation*/
 
 .fog-layer {
-	filter: blur(40px);
-	opacity: 0.6;
-	will-change: transform, opacity, background;
-	pointer-events: none;
+  filter: blur(40px);
+  opacity: 0.6;
+  will-change: transform, opacity, background;
+  pointer-events: none;
 }
 
 .fog-blob {
-	position: absolute;
-	border-radius: 9999px;
-	width: 40vw;
-	height: 40vw;
-	mix-blend-mode: screen;
-	background: radial-gradient(
-		circle at 30% 30%,
-		color-mix(in oklab, var(--color-primary) 90%, transparent),
-		transparent 60%
-		),
-		radial-gradient(
-		circle at 70% 70%,
-		color-mix(in oklab, var(--color-accent) 90%, transparent),
-		transparent 60%
-	);
-	animation: float 18s ease-in-out infinite, hue 20s linear infinite;
+  position: absolute;
+  border-radius: 9999px;
+  width: 40vw;
+  height: 40vw;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+      circle at 30% 30%,
+      color-mix(in oklab, var(--color-primary) 90%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      circle at 70% 70%,
+      color-mix(in oklab, var(--color-accent) 90%, transparent),
+      transparent 60%
+    );
+  animation: float 18s ease-in-out infinite, hue 20s linear infinite;
+  overflow: hidden;
 }
 
 .fog-1 {
-	left: -10vw;
-	top: -10vw;
-	animation-delay: 0s, 0s;
+  left: -10vw;
+  top: -10vw;
+  animation-delay: 0s, 0s;
+  overflow: hidden;
 }
 
 .fog-2 {
-	right: -15vw;
-	top: 10vh;
-	width: 45vw;
-	height: 45vw;
-	animation-delay: 3s, 4s;
+  right: -15vw;
+  top: 10vh;
+  width: 45vw;
+  height: 45vw;
+  animation-delay: 3s, 4s;
+  overflow: hidden;
 }
 
 .fog-3 {
-	left: 20vw;
-	bottom: -20vw;
-	width: 50vw;
-	height: 50vw;
-	animation-delay: 6s, 8s;
+  left: 20vw;
+  bottom: -20vw;
+  width: 50vw;
+  height: 50vw;
+  animation-delay: 6s, 8s;
+  overflow: hidden;
 }
 
 @keyframes float {
-	0%, 100% {
-		transform: translate3d(0, 0, 0) scale(1);
-		opacity: 0.55;
-	}
-	25% {
-		transform: translate3d(5vw, -3vh, 0) scale(1.05);
-		opacity: 0.65;
-	}
-	50% {
-		transform: translate3d(-4vw, 4vh, 0) scale(1.08);
-		opacity: 0.7;
-	}
-	75% {
-		transform: translate3d(3vw, 2vh, 0) scale(1.02);
-		opacity: 0.6;
-	}
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  25% {
+    transform: translate3d(5vw, -3vh, 0) scale(1.05);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(-4vw, 4vh, 0) scale(1.08);
+    opacity: 0.7;
+  }
+  75% {
+    transform: translate3d(3vw, 2vh, 0) scale(1.02);
+    opacity: 0.6;
+  }
 }
 
 @keyframes hue {
-	0% {
-		filter: hue-rotate(0deg);
-	}
-	100% {
-		filter: hue-rotate(360deg);
-	}
+  0% {
+    filter: hue-rotate(0deg);
+  }
+  100% {
+    filter: hue-rotate(360deg);
+  }
 }
-
-/* Font */
-@font-face {
-  font-family: 'Agale';
-  src: url('assets/agale/Agale.otf') format('opentype');
-  font-weight: normal;
-  font-style: normal;
-}
-
-.font-agale {
-  font-family: 'Agale', sans-serif;
-}
-
 
 @keyframes scroll {
   0% {
@@ -194,3 +189,128 @@
   animation: scroll 25s linear infinite; /* Adjust speed here */
 }
 
+/* Voice picker */
+.voice-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+.voice-grid.is-scrollable {
+  max-height: 340px;
+  overflow: auto;
+  padding-right: 0.25rem;
+}
+
+.voice-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--color-base-300) 80%, transparent);
+  background: color-mix(in oklab, var(--color-base-100) 92%, white 8%);
+  transition: transform 160ms ease, box-shadow 160ms ease,
+    border-color 160ms ease, background-color 160ms ease;
+}
+
+.voice-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in oklab, var(--color-primary) 40%, transparent);
+  box-shadow: 0 8px 20px -14px color-mix(in oklab, var(--color-primary) 35%, transparent);
+}
+
+.voice-card.is-selected {
+  border-color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 10%, var(--color-base-100));
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-primary) 20%, transparent);
+}
+
+.voice-avatar {
+  position: relative;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  border-radius: 9999px;
+  background: radial-gradient(
+      circle at 30% 30%,
+      hsl(var(--voice-hue) 90% 78%),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 70% 70%,
+      hsl(calc(var(--voice-hue) + 30) 80% 55%),
+      transparent 60%
+    ),
+    conic-gradient(
+      from 210deg,
+      hsl(calc(var(--voice-hue) + 10) 75% 62%),
+      hsl(calc(var(--voice-hue) + 60) 70% 70%),
+      hsl(calc(var(--voice-hue) - 15) 80% 60%)
+    );
+  box-shadow: inset 0 0 0 3px hsl(0 0% 100% / 0.85);
+}
+
+.voice-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.voice-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--color-base-content);
+}
+
+.voice-desc {
+  font-size: 0.75rem;
+  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+}
+
+.font-primary {
+  font-family: "Lato", sans-serif;
+}
+
+.font-secondary {
+  font-family: "Merriweather", sans-serif;
+}
+
+.om-rotating-word.om-left-align p {
+  left: 0 !important;
+  right: auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+* {
+  scrollbar-width: 4px;
+  scrollbar-color: var(--color-neutral) transparent;
+}
+
+
+
+
+svg * {
+  transition: none !important;
+}
+
+@keyframes moduleIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(.98);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* 🔥 Hide ALL edges by default */
+/* Hide all Mermaid flowchart edges by default */
+#diagram path.flowchart-link,
+#diagram path.arrowheadPath {
+  opacity: 0;
+}

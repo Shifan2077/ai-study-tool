@@ -4,3 +4,5 @@
 .env.production
 .env.development
 /generated
+/uploads
+/public

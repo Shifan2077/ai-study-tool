@@ -14,19 +14,12 @@ export default tseslint.config(
       }
     },
     files: ['**/*.ts'],
-    extends: [
-      eslint.configs.recommended,
-      ...tseslint.configs.recommendedTypeChecked,
-      eslintConfigPrettier
-    ],
+    extends: [eslint.configs.recommended, ...tseslint.configs.recommendedTypeChecked, eslintConfigPrettier],
     rules: {
-      // "no-console": "error",  // Disallow use of console.log statements (disabled for development purpose, enable for production)
+      'no-console': 'error', // Disallow use of console.log statements
       quotes: ['error', 'single', { allowTemplateLiterals: true }],
       'no-unused-vars': 'off',
-      '@typescript-eslint/no-unused-vars': [
-        'error',
-        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }
-      ]
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }]
     }
   }
 );

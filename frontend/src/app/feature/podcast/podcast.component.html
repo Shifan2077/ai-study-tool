@@ -1,0 +1,400 @@
+<section class="min-h-screen bg-base-200 px-4 py-8 lg:px-10 lg:py-12">
+  <div class="max-w-6xl mx-auto w-full">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center gap-3 mb-4">
+        <lucide-icon
+          [img]="Headphones"
+          class="w-8 h-8 text-primary"
+        ></lucide-icon>
+        <h1 class="text-3xl lg:text-4xl font-bold text-base-content">
+          Podcast Generator
+        </h1>
+      </div>
+      <p class="text-base-content/70 text-base">
+        Convert your study materials into personalized audio summaries
+      </p>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid lg:grid-cols-3 gap-6 mb-12">
+      <!-- Left Column: Generation Form -->
+      <div class="lg:col-span-1">
+        <div
+          class="rounded-xl bg-base-100 border border-base-300/50 p-6 space-y-5 sticky top-6"
+        >
+          <h2 class="font-semibold text-base-content text-lg">
+            Generate Audio Summary
+          </h2>
+
+          <!-- Document Selector -->
+          <div class="form-control">
+            <label class="label pb-2">
+              <span class="label-text font-medium">Select Document</span>
+            </label>
+            <app-document-selector
+              (documentSelected)="onDocumentSelected($event)"
+            ></app-document-selector>
+          </div>
+
+          <!-- Voice Selection -->
+          <div class="form-control">
+            <label class="label pb-2">
+              <span class="label-text font-medium">Voices</span>
+            </label>
+            <div
+              class="voice-grid is-scrollable"
+              role="radiogroup"
+              aria-label="Voice"
+            >
+              @for (voice of voices; track voice.id) {
+                <button
+                  class="voice-card"
+                  type="button"
+                  [class.is-selected]="selectedVoiceId() === voice.id"
+                  [attr.aria-pressed]="selectedVoiceId() === voice.id"
+                  (click)="selectedVoiceId.set(voice.id)"
+                >
+                  <span class="voice-avatar" [style.--voice-hue]="voice.hue"></span>
+                  <span class="voice-text">
+                    <span class="voice-name">{{ voice.name }}</span>
+                    <span class="voice-desc">
+                      {{ voice.gender === "F" ? "Female" : "Male" }} &middot;
+                      {{ voice.ageGroup }}
+                    </span>
+                  </span>
+                </button>
+              }
+            </div>
+            <div class="mt-3">
+              <button
+                class="btn btn-outline btn-sm"
+                type="button"
+                [disabled]="previewLoading()"
+                (click)="previewVoice()"
+              >
+                {{ previewLoading() ? "Loading..." : "Try Voice" }}
+              </button>
+            </div>
+            @if (previewUrl()) {
+              <audio class="w-full mt-2" controls [src]="previewUrl()"></audio>
+            }
+          </div>
+
+          <!-- Prompt Input -->
+          <div class="form-control">
+            <label class="label pb-2">
+              <span class="label-text font-medium">Topic / Concept</span>
+              <span class="label-text-alt text-xs text-base-content/60">
+                {{ characterCount() }}/200 characters
+              </span>
+            </label>
+            <textarea
+              class="textarea textarea-bordered h-24 resize-none"
+              placeholder="Enter the specific topic or concept you want a podcast about (e.g., 'French Revolution causes and effects')"
+              [value]="prompt()"
+              (input)="onPromptChange($any($event.target).value)"
+              [disabled]="isGenerating() || pollingInProgress()"
+              maxlength="200"
+            ></textarea>
+            <label class="label">
+              <span class="label-text-alt text-xs text-base-content/50">
+                Be concise and specific for better results
+              </span>
+            </label>
+          </div>
+
+          <!-- Error Message -->
+          @if (generationError()) {
+            <div class="alert alert-error">
+              <lucide-icon [img]="AlertCircle" class="w-5 h-5"></lucide-icon>
+              <span class="text-sm">{{ generationError() }}</span>
+            </div>
+          }
+
+          <!-- Success Message -->
+          @if (generationSuccess()) {
+            <div class="alert alert-success">
+              <span class="text-sm">✓ Podcast generated successfully!</span>
+            </div>
+          }
+
+          <!-- Submit Button -->
+          <button
+            class="btn btn-primary w-full gap-2"
+            (click)="onSubmit()"
+            [disabled]="isSubmitDisabled()"
+          >
+            @if (isGenerating() || pollingInProgress()) {
+              <span>{{
+                isGenerating() ? "Creating..." : "Generating..."
+              }}</span>
+            } @else {
+              <lucide-icon [img]="Send" class="w-4 h-4"></lucide-icon>
+              <span>Generate Podcast</span>
+            }
+          </button>
+
+          <!-- Status Info -->
+          @if (pollingInProgress()) {
+            <div class="alert alert-warning text-sm space-y-1">
+              <div class="flex items-center gap-2">
+                <lucide-icon
+                  [img]="Loader2"
+                  class="w-5 h-5 animate-spin"
+                ></lucide-icon>
+                <div>
+                  <p class="font-semibold">Generation in progress...</p>
+                  <p class="text-xs opacity-80">
+                    This typically takes 2-5 minutes. Please be patient.
+                  </p>
+                  <p class="text-xs opacity-80 mt-1">
+                    💡 You'll need to refresh the page once complete.
+                  </p>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Reload Prompt -->
+          @if (showReloadPrompt()) {
+            <div class="alert alert-success text-sm space-y-2">
+              <div class="w-full">
+                <div class="flex items-center gap-2 mb-2">
+                  <lucide-icon
+                    [img]="AlertCircle"
+                    class="w-5 h-5"
+                  ></lucide-icon>
+                  <p class="font-semibold">✓ Generation Complete!</p>
+                </div>
+                <p class="text-xs mb-3">
+                  Your podcast has been generated. Please reload the page to
+                  play the audio.
+                </p>
+                <button
+                  class="btn btn-success btn-sm w-full gap-2"
+                  (click)="reloadPage()"
+                >
+                  <lucide-icon [img]="Loader2" class="w-4 h-4"></lucide-icon>
+                  <span>Reload Page Now</span>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+      @if (currentAudioUrl()) {
+        <div
+          class="rounded-lg border border-success/50 bg-success/10 p-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-300"
+        >
+          <div class="flex items-center gap-2 text-success">
+            <lucide-icon [img]="Headphones" class="w-5 h-5"></lucide-icon>
+            <span class="font-semibold text-sm">Audio Ready!</span>
+          </div>
+
+          <div class="space-y-2">
+            <button
+              class="btn btn-success btn-sm w-full gap-2"
+              (click)="onPlayPodcast(currentPodcastId()!, currentAudioUrl()!)"
+            >
+              @if (playingPodcastId() === currentPodcastId() && isPlaying()) {
+                <lucide-icon [img]="Pause" class="w-4 h-4"></lucide-icon>
+                <span>Pause Preview</span>
+              } @else {
+                <lucide-icon [img]="Play" class="w-4 h-4"></lucide-icon>
+                <span>Play Preview</span>
+              }
+            </button>
+
+            @if (currentAudioDuration()) {
+              <p class="text-xs text-center text-base-content/70">
+                Duration: {{ formatDuration(currentAudioDuration()!) }}
+              </p>
+            }
+
+            <!-- Progress Bar for Preview -->
+            @if (playingPodcastId() === currentPodcastId() && isPlaying()) {
+              <div class="w-full h-1 bg-base-300 rounded-full overflow-hidden">
+                <div
+                  class="h-full bg-success rounded-full transition-all duration-150"
+                  [style.width.%]="progress()"
+                ></div>
+              </div>
+              <div class="flex justify-between text-xs text-base-content/60">
+                <span>{{ formatTime(currentTime()) }}</span>
+                <span>{{ formatDuration(currentAudioDuration()!) }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Right Column: Podcast History List -->
+      <div class="lg:col-span-2">
+        <div class="rounded-xl bg-base-100 border border-base-300/50 p-6">
+          <h2 class="font-semibold text-base-content text-lg mb-6">
+            Your Podcasts
+          </h2>
+
+          @if (isLoadingPodcasts()) {
+            <div
+              class="flex flex-col items-center justify-center py-16 space-y-3"
+            >
+              <lucide-icon
+                [img]="Loader2"
+                class="w-8 h-8 text-base-content/40 animate-spin"
+              ></lucide-icon>
+              <p class="text-base-content/60">Loading your podcasts...</p>
+            </div>
+          } @else if (podcastsError()) {
+            <div class="alert alert-error">
+              <lucide-icon [img]="AlertCircle" class="w-5 h-5"></lucide-icon>
+              <span>{{ podcastsError() }}</span>
+            </div>
+          } @else if (podcasts().length === 0) {
+            <div
+              class="flex flex-col items-center justify-center py-16 text-center space-y-3"
+            >
+              <lucide-icon
+                [img]="Headphones"
+                class="w-16 h-16 text-base-content/20"
+              ></lucide-icon>
+              <p class="text-base-content/70 font-medium">No podcasts yet</p>
+              <p class="text-sm text-base-content/50">
+                Generate your first podcast using the form on the left
+              </p>
+            </div>
+          } @else {
+            <div class="grid gap-4">
+              @for (
+                podcast of podcasts();
+                track podcast.podcastId;
+                let isFirst = $first
+              ) {
+                <div
+                  class="rounded-lg border border-base-300/50 p-4 hover:border-primary/50 transition-all"
+                  [attr.data-podcast-card]="true"
+                  [attr.data-podcast-latest]="isFirst ? true : null"
+                >
+                  <!-- Podcast Header -->
+                  <div class="space-y-3">
+                    <!-- Title and Document -->
+                    <div class="space-y-1">
+                      <p
+                        class="text-sm font-semibold text-base-content line-clamp-2"
+                      >
+                        {{ podcast.prompt || podcast.documentName }}
+                      </p>
+                      <p class="text-xs text-base-content/60">
+                        From:
+                        <span class="font-medium">{{
+                          podcast.documentName
+                        }}</span>
+                      </p>
+                    </div>
+
+                    <!-- Metadata -->
+                    <div
+                      class="flex flex-wrap items-center gap-2 text-xs text-base-content/60"
+                    >
+                      <span>{{ formatDate(podcast.createdAt) }}</span>
+                      @if (podcast.duration) {
+                        <span class="text-base-content/40">•</span>
+                        <span>{{ formatDuration(podcast.duration) }}</span>
+                      }
+                      @if (podcast.status !== "COMPLETED") {
+                        <span class="text-base-content/40">•</span>
+                        <span class="badge badge-outline badge-sm">
+                          {{ podcast.status }}
+                        </span>
+                      }
+                    </div>
+
+                    <!-- Audio Player or Status -->
+                    @if (podcast.status === "COMPLETED" && podcast.audioUrl) {
+                      <div class="pt-3 space-y-2">
+                        <!-- Play/Pause Button and Progress Bar -->
+                        <div class="flex items-center gap-3">
+                          <button
+                            class="btn btn-circle btn-sm btn-primary flex-shrink-0"
+                            (click)="
+                              onPlayPodcast(podcast.podcastId, podcast.audioUrl)
+                            "
+                          >
+                            @if (
+                              playingPodcastId() === podcast.podcastId &&
+                              isPlaying()
+                            ) {
+                              <lucide-icon
+                                [img]="Pause"
+                                class="w-4 h-4"
+                              ></lucide-icon>
+                            } @else {
+                              <lucide-icon
+                                [img]="Play"
+                                class="w-4 h-4"
+                              ></lucide-icon>
+                            }
+                          </button>
+
+                          <!-- Progress Bar Container -->
+                          <div class="flex-1">
+                            <div
+                              class="w-full h-2 bg-base-300 rounded-full cursor-pointer relative overflow-hidden group"
+                              (click)="onSeek($event, podcast.duration)"
+                            >
+                              <!-- Progress Fill -->
+                              <div
+                                class="h-full bg-primary rounded-full transition-all duration-150"
+                                [style.width.%]="
+                                  playingPodcastId() === podcast.podcastId
+                                    ? progress()
+                                    : 0
+                                "
+                              ></div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Time Display -->
+                        <div
+                          class="flex justify-between text-xs text-base-content/60 px-1"
+                        >
+                          <span>
+                            @if (playingPodcastId() === podcast.podcastId) {
+                              {{ formatTime(currentTime()) }}
+                            } @else {
+                              0:00
+                            }
+                          </span>
+                          <span>{{ formatDuration(podcast.duration) }}</span>
+                        </div>
+                      </div>
+                    } @else if (
+                      podcast.status === "PENDING" ||
+                      podcast.status === "PROCESSING"
+                    ) {
+                      <div
+                        class="flex items-center gap-2 text-sm text-base-content/70 pt-2"
+                      >
+                        <lucide-icon
+                          [img]="Loader2"
+                          class="w-4 h-4 animate-spin text-primary"
+                        ></lucide-icon>
+                        <span>Generating audio...</span>
+                      </div>
+                    } @else if (podcast.status === "FAILED") {
+                      <div class="alert alert-error alert-sm">
+                        <span class="text-xs">Generation failed</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

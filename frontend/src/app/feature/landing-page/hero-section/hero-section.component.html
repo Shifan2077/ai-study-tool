@@ -1,0 +1,72 @@
+<!-- changed from section to main -->
+<main
+  class="hero mt-34 min-h-[calc(100vh-45rem)] md:min-h[calc(100vh-20rem)] lg:min-h[calc(100vh-5rem)]"
+  role="main"
+  aria-label="Hero Section"
+>
+  <div class="hero-content text-center flex-1 flex-col">
+    <div
+      #featureChip
+      class="rounded-3xl p-[0.05rem] bg-gradient-to-r from-primary to-secondary"
+    >
+      <div
+        class="bg-gray-950/90 rounded-3xl text-[10px] md:text-[12px] lg:text-xs text-center px-4 py-2 shadow-[0_0_5px_2px] shadow-warning"
+        aria-label="Feature chip"
+      >
+        <p class="text-primary-content font-semibold">
+          ✨AI-Powered Learning Platform
+        </p>
+      </div>
+    </div>
+
+    <div aria-label="Hero Content">
+      <h1
+        #heading
+        class="text-3xl md:text-5xl lg:text-7xl font-secondary font-bold md:pl-12 lg:pl-24"
+      >
+        Go Beyond Your
+        <om-word-rotation
+          [words]="['Syllabus', 'Notes', 'Limits']"
+          class="inline-block"
+          [styleClass]="isScreenSmall ? '' : 'om-left-align'"
+        ></om-word-rotation>
+      </h1>
+      <h3
+        #subtitle
+        class="text-xs md:text-md lg:text-[15px] font-primary py-6 px-8"
+      >
+        From dense PDFs into personalized learning experience that adapts to
+        your needs.
+      </h3>
+      <button
+        #ctaButton
+        class="btn bg-primary text-primary-content border-none hover:opacity-80 text-shadow-lg transition-all duration-500 ease-in-out hover:scale-105 group will-change-transform"
+      >
+        Get Started
+        <lucide-icon
+          [img]="ArrowRight"
+          class="w-5 h-8 group-hover:translate-x-1 transition-transform duration-500 ease-in-out will-change-transform"
+        ></lucide-icon>
+      </button>
+    </div>
+  </div>
+</main>
+
+<section>
+  <div #dashboardImage class="relative flex items-center justify-center m-4">
+    <om-border-beam
+      styleClass="w-sm h-sm md:w-3xl md:h-3xl lg:w-6xl lg:h-6xl p-2 mx-auto"
+      borderRadius="1.5rem"
+      gradientColorStart="#ff6600"
+    >
+      <img
+        ngSrc="features/dashboard_ss.webp"
+        alt="App dashboard preview"
+        width="1152"
+        height="1152"
+        priority
+        class="w-sm h-sm md:w-3xl md:h-3xl lg:w-6xl lg:h-6xl mx-auto object-cover border-1 border-feature-border rounded-3xl"
+      />
+    </om-border-beam>
+  </div>
+</section>

@@ -1,0 +1,217 @@
+<section>
+  <div class="bg-base-100 my-16 py-16">
+    <div
+      class="flex items-center justify-center w-sm md:w-3xl lg:w-7xl mx-auto"
+    >
+      <h1 class="text-2xl md:text-4xl lg:text-4xl font-secondary">Features</h1>
+    </div>
+    <div
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 grid-rows-subgrid gap-4 mt-12 md:w-3xl lg:w-5xl mx-4 md:mx-auto lg:mx-auto"
+    >
+      <!-- Card 1 -->
+      <div
+        #firstCard
+        class="py-10 px-4 rounded-xl border-1 border-feature-border col-span-2 row-span-1"
+      >
+        <!-- card skeleton container -->
+        <div class="flex justify-between items-center">
+          <div
+            class="w-[22rem] rounded-2xl p-4 shadow-inner shadow-primary bg-base-100 mask-r-from-0% to-100%"
+          >
+            <div
+              class="text-center w-16 h-5 border-1 border-gray-300 rounded-full bg-red-500"
+            >
+              <p class="text-xs font-semibold">Chapter 1</p>
+            </div>
+            <h3 class="text-md font-bold text-left">
+              Introduction to Machine Learning
+            </h3>
+            <p class="text-sm text-left line-clamp-5">
+              <br />
+              Machine Learning is a subset of artificial intelligence that
+              enables computers to learn and improve from experience without
+              being explicitly programmed. It focuses on developing algorithms
+              that can access data and use it to learn for themselves.
+            </p>
+          </div>
+          <div class="text-right w-[26rem] h-[8rem]">
+            <h3
+              class="text-sm md:text-md lg:text-xl font-secondary font-semibold"
+            >
+              Exam-Ready Summaries
+            </h3>
+            <p class="text-xs md:text-md lg:text-[14px] font-primary mt-2">
+              Get concise summaries of your uploaded content, highlighting key
+              concepts to help you prepare effectively for exams.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div
+        #secondCard
+        class="py-10 px-4 rounded-xl border-1 border-feature-border col-span-2 row-span-2"
+      >
+        <!-- card skeleton container -->
+
+        <div class="connection-beam-container mask-b-from-0% to-100%">
+          <div class="icon p-4 bg-gray-100 text-black rounded-full" #RefItem1>
+            <lucide-icon class="h-6 w-6" [img]="User"></lucide-icon>
+          </div>
+          <div class="icon p-4 bg-gray-100 rounded-full text-center" #RefItem2>
+            <img
+              ngSrc="features/notion.svg"
+              alt="notion"
+              width="24"
+              height="24"
+              loading="lazy"
+            />
+          </div>
+          <div class="center">
+            <div
+              class="icon p-4 bg-gray-100 rounded-full text-center"
+              #RefCenter
+            >
+              <img
+                src="features/openai.svg"
+                alt="openai"
+                width="24"
+                height="24"
+                loading="lazy"
+              />
+            </div>
+          </div>
+          <div class="icon p-4 bg-gray-100 rounded-full text-center" #RefItem3>
+            <img
+              src="features/obsidian.svg"
+              alt="obsidian"
+              width="24"
+              height="24"
+              loading="lazy"
+              class="w-6 h-6"
+            />
+          </div>
+          <div class="icon p-4 bg-gray-100 rounded-full text-center" #RefItem4>
+            <img
+              src="features/youtube.svg"
+              alt="youtube"
+              width="24"
+              height="24"
+              loading="lazy"
+              class="w-6 h-6"
+            />
+          </div>
+          <om-connection-beam
+            [fromRef]="RefItem1"
+            [toRef]="RefCenter"
+            [pathWidth]="4"
+          ></om-connection-beam>
+          <om-connection-beam
+            [fromRef]="RefItem2"
+            [toRef]="RefCenter"
+            [pathWidth]="4"
+            [curvature]="50"
+            [reverse]="true"
+          ></om-connection-beam>
+          <om-connection-beam
+            [fromRef]="RefItem3"
+            [toRef]="RefCenter"
+            [reverse]="true"
+            [pathWidth]="4"
+          ></om-connection-beam>
+          <om-connection-beam
+            [fromRef]="RefItem4"
+            [toRef]="RefCenter"
+            [reverse]="true"
+            [curvature]="-50"
+            [pathWidth]="4"
+          ></om-connection-beam>
+        </div>
+
+        <div class="mt-6">
+          <h3
+            class="text-sm md:text-md lg:text-xl font-secondary font-semibold text-left"
+          >
+            Seamless Content Integration
+          </h3>
+          <p
+            class="text-xs md:text-md lg:text-[14px] font-primary text-left line-clamp-2 mt-2"
+          >
+            Easily integrate with Notion, Obsidian, and YouTube to import notes
+            and ask questions about your favorite videos, all in one place.
+          </p>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div
+        #thirdCard
+        class="py-10 px-4 rounded-xl border-1 border-feature-border col-span-2 row-span-2"
+      >
+        <!-- card skeleton container -->
+        <!-- chat bubbles -->
+        <div class="mask-b-from-50% to-100% m-4">
+          <div class="chat chat-end">
+            <div class="chat-bubble bg-base-content text-base-100">
+              What can you say about this document?
+            </div>
+          </div>
+          <br />
+          <div class="chat chat-start">
+            <div class="chat-bubble text-left bg-base-content text-base-100">
+              This document is for chapter 1 of the subject called Computer
+              Networking.
+            </div>
+          </div>
+        </div>
+        <!-- feature info -->
+        <div class="mt-18">
+          <h3
+            class="text-sm md:text-md lg:text-xl font-secondary font-semibold text-left"
+          >
+            Ask questions to Smart Tutor
+          </h3>
+          <p
+            class="text-left mt-2 text-xs md:text-md lg:text-[14px] font-primary"
+          >
+            Got questions? Our AI-powered tutor is here to help! Simply ask
+            about any part of your uploaded documents, and receive
+            contextualized answers tailored to your needs. This feature enables
+            you to grasp complex concepts and clarify doubts instantly,
+            fostering a better understanding of the material.
+          </p>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div
+        #fourthCard
+        class="py-10 px-4 rounded-xl border-1 border-feature-border col-span-2"
+      >
+        <!-- card skeleton container -->
+        <div class="flex justify-between items-center gap-4">
+          <div class="text-left h-[8rem]">
+            <h3
+              class="text-sm md:text-md lg:text-xl font-secondary font-semibold"
+            >
+              Engaging Byte-Sized Videos
+            </h3>
+            <p class="mt-2 text-xs md:text-md lg:text-[14px] font-primary">
+              Get better understanding of a concept with animated explanatory
+              videos
+            </p>
+          </div>
+          <img
+            src="features/video_explanation.webp"
+            alt="video-shot"
+            width="256"
+            height="160"
+            loading="lazy"
+            class="w-[12rem] lg:w-[16rem] h-[8rem] lg:h-[10rem] rounded-2xl mask-l-from-0% to-100%"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

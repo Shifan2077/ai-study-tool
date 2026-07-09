@@ -2,10 +2,15 @@
 /* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
 {
   "extends": "./tsconfig.json",
+  
   "compilerOptions": {
     "outDir": "./out-tsc/app",
-    "types": []
-  },
+    "types": ["animejs"],
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true
+  }
+
+,
   "files": [
     "src/main.ts"
   ],
@@ -13,3 +18,4 @@
     "src/**/*.d.ts"
   ]
 }
+

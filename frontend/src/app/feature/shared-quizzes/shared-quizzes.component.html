@@ -1,0 +1,72 @@
+<section class="min-h-screen bg-base-200 px-4 py-15 lg:px-10 lg:py-6">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <div
+      class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div class="space-y-2">
+        <h1 class="text-3xl font-bold text-base-content">Shared Quizzes</h1>
+        <p class="text-sm text-base-content/70">
+          Quizzes shared with you. Review and practice at your pace.
+        </p>
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <div class="flex items-center gap-2 text-sm text-base-content/70">
+        <lucide-icon [img]="Loader2" class="w-4 h-4 animate-spin"></lucide-icon>
+        <span>Loading shared quizzes...</span>
+      </div>
+    } @else if (error()) {
+      <div class="alert alert-error">
+        <lucide-icon [img]="AlertCircle" class="w-5 h-5"></lucide-icon>
+        <span>{{ error() }}</span>
+      </div>
+    } @else if (quizzes().length === 0) {
+      <div
+        class="rounded-2xl border border-dashed border-base-300/70 bg-base-100 p-8 text-center"
+      >
+        <p class="text-base-content/70">No shared quizzes yet.</p>
+        <a class="btn btn-primary btn-sm mt-4" routerLink="/quizzes"
+          >Create your own</a
+        >
+      </div>
+    } @else {
+      <div class="space-y-3">
+        @for (quiz of quizzes(); track quiz.quizId) {
+          <div
+            class="rounded-2xl border border-base-300/70 bg-base-100 p-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 text-base-content">
+                <lucide-icon [img]="CircleHelp" class="w-4 h-4"></lucide-icon>
+                <span class="font-semibold">{{ quiz.documentName }}</span>
+              </div>
+              <div
+                class="flex flex-wrap items-center gap-2 text-xs text-base-content/60"
+              >
+                <span class="badge badge-outline">{{ quiz.difficulty }}</span>
+                <span>Shared by {{ quiz.sharedBy }}</span>
+                <span>Assigned {{ quiz.assignedAt | date: "mediumDate" }}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span
+                class="badge"
+                [ngClass]="quiz.completedAt ? 'badge-success' : 'badge-ghost'"
+              >
+                {{ quiz.completedAt ? "Completed" : "Pending" }}
+              </span>
+              <a
+                class="btn btn-outline btn-sm"
+                [routerLink]="['/quizzes']"
+                [queryParams]="{ sharedQuizId: quiz.quizId }"
+              >
+                Open Quizzes
+              </a>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

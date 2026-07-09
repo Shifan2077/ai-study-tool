@@ -1,5 +1,5 @@
-import { Component, inject, Input } from '@angular/core';
-import { ThemeService } from '../../core/theme.service';
+import { Component, inject } from '@angular/core';
+import { ThemeService } from '../../core/theme/theme.service';
 
 @Component({
   selector: 'app-theme-toggle',

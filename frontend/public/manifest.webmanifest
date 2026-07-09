@@ -1,0 +1,16 @@
+{
+  "name": "AI Study Tool",
+  "short_name": "AI Study",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f6fff",
+  "icons": [
+    {
+      "src": "features/app-logo.ico",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

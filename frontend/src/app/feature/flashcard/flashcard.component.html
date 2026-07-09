@@ -1,0 +1,508 @@
+<section class="min-h-screen bg-base-200 px-4 py-15 lg:px-10 lg:py-6">
+  @if (!optedIn()) {
+    <!-- Welcome Screen -->
+    <div class="min-h-screen flex items-center justify-center">
+      <div class="max-w-7xl mx-auto w-full space-y-8">
+        <!-- Header -->
+        <div class="text-center space-y-4">
+          <h1
+            class="text-4xl sm:text-5xl font-bold text-base-content font-secondary"
+          >
+            Flashcard Study Session
+          </h1>
+          <p class="text-base-content/70 text-lg">
+            Master concepts with interactive AI-generated flashcards
+          </p>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="grid lg:grid-cols-5 gap-6">
+          <!-- Left Column: Previously Generated Flashcards -->
+          <div class="lg:col-span-3">
+            <div
+              class="rounded-2xl bg-base-100 border border-base-300/70 p-6 space-y-4 h-full"
+            >
+              <h2 class="font-semibold text-base-content text-lg">
+                Previously Generated Flashcards
+              </h2>
+
+              @if (isLoadingList()) {
+                <div
+                  class="flex items-center gap-2 text-sm text-base-content/70"
+                >
+                  <lucide-icon
+                    [img]="Loader2"
+                    class="w-4 h-4 animate-spin"
+                  ></lucide-icon>
+                  <span>Loading saved flashcards...</span>
+                </div>
+              } @else if (listError()) {
+                <div class="alert alert-error">
+                  <lucide-icon
+                    [img]="AlertCircle"
+                    class="w-5 h-5"
+                  ></lucide-icon>
+                  <span>{{ listError() }}</span>
+                </div>
+              } @else if (deckList().length === 0) {
+                <div
+                  class="flex flex-col items-center justify-center py-12 text-center"
+                >
+                  <lucide-icon
+                    [img]="Bookmark"
+                    class="w-16 h-16 text-base-content/20 mb-4"
+                  ></lucide-icon>
+                  <p class="text-base-content/70 mb-2">
+                    No saved flashcard decks yet
+                  </p>
+                  <p class="text-sm text-base-content/50">
+                    Generate your first deck to get started
+                  </p>
+                </div>
+              } @else {
+                <div class="space-y-3 max-h-[600px] overflow-y-auto pr-2">
+                  @for (deck of deckList(); track deck.deckId) {
+                    <div
+                      class="flex flex-col gap-3 rounded-xl border border-base-300/70 p-4 hover:border-primary/50 transition-colors cursor-pointer"
+                    >
+                      <div class="space-y-1">
+                        <div class="font-semibold text-base-content">
+                          {{ deck.documentName }}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                          <span class="badge badge-outline">{{
+                            deck.difficulty
+                          }}</span>
+                          <span class="text-base-content/60">
+                            {{ deck.createdAt | date: "mediumDate" }}
+                          </span>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <button
+                          class="btn btn-outline btn-sm flex-1"
+                          type="button"
+                          (click)="openShare(deck)"
+                        >
+                          Share
+                        </button>
+                        <button
+                          class="btn btn-primary btn-sm flex-1"
+                          type="button"
+                          (click)="loadDeckById(deck.deckId)"
+                          [disabled]="isLoadingSelection()"
+                        >
+                          @if (isLoadingSelection()) {
+                            <lucide-icon
+                              [img]="Loader2"
+                              class="w-4 h-4 animate-spin"
+                            ></lucide-icon>
+                          }
+                          <span>Start Study</span>
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Right Column: Generation Form + Features -->
+          <div class="lg:col-span-2 space-y-6">
+            <!-- Input Form -->
+
+            <div
+              class="rounded-2xl bg-base-100 border border-base-300/70 p-6 space-y-4"
+            >
+              <h2 class="font-semibold text-base-content text-lg">
+                Generate Flashcards from Document
+              </h2>
+
+              <!-- Document Selector -->
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text">Select Document</span>
+                </label>
+                <app-document-selector></app-document-selector>
+              </div>
+
+              <div class="space-y-4">
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text">Number of Flashcards</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="20"
+                    class="input input-bordered w-full"
+                    [(ngModel)]="flashcardCount"
+                    [disabled]="isLoading()"
+                  />
+                </div>
+                @if (error()) {
+                  <div class="alert alert-error">
+                    <lucide-icon
+                      [img]="AlertCircle"
+                      class="w-5 h-5"
+                    ></lucide-icon>
+                    <span>{{ error() }}</span>
+                  </div>
+                }
+                <button
+                  class="btn btn-primary btn-block"
+                  type="button"
+                  (click)="generateFlashcards()"
+                  [disabled]="isLoading() || !documentService.hasDocument()"
+                >
+                  @if (isLoading()) {
+                    <lucide-icon
+                      [img]="Loader2"
+                      class="w-5 h-5 animate-spin"
+                    ></lucide-icon>
+                    <span>Generating Flashcards...</span>
+                  } @else {
+                    <span>Generate Flashcards</span>
+                    <lucide-icon [img]="Sparkles" class="w-5 h-5"></lucide-icon>
+                  }
+                </button>
+              </div>
+            </div>
+
+            <!-- Features -->
+            <div class="rounded-2xl bg-base-100 border border-base-300/70 p-6">
+              <h3 class="font-semibold text-base-content mb-4">Features</h3>
+              <div class="space-y-3">
+                <div class="flex items-start gap-3">
+                  <lucide-icon
+                    [img]="Volume2"
+                    class="w-5 h-5 text-primary flex-shrink-0 mt-0.5"
+                  ></lucide-icon>
+                  <div>
+                    <p class="font-medium text-base-content text-sm">
+                      Read Aloud
+                    </p>
+                    <p class="text-xs text-base-content/60">
+                      Listen to questions and answers
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <lucide-icon
+                    [img]="Bookmark"
+                    class="w-5 h-5 text-accent flex-shrink-0 mt-0.5"
+                  ></lucide-icon>
+                  <div>
+                    <p class="font-medium text-base-content text-sm">
+                      Bookmark Cards
+                    </p>
+                    <p class="text-xs text-base-content/60">
+                      Save difficult cards for review
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <lucide-icon
+                    [img]="RotateCw"
+                    class="w-5 h-5 text-warning flex-shrink-0 mt-0.5"
+                  ></lucide-icon>
+                  <div>
+                    <p class="font-medium text-base-content text-sm">
+                      Flexible Learning
+                    </p>
+                    <p class="text-xs text-base-content/60">
+                      Navigate with keyboard shortcuts
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Keyboard Shortcuts Info -->
+            <div class="rounded-2xl bg-base-100 border border-base-300/70 p-6">
+              <h3 class="font-semibold text-base-content mb-4">
+                ⌨️ Keyboard Shortcuts
+              </h3>
+              <div class="grid grid-cols-2 gap-2 text-sm">
+                <div class="flex items-center gap-2">
+                  <kbd class="kbd kbd-sm">space</kbd>
+                  <span class="text-base-content/70 text-xs">Flip</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <kbd class="kbd kbd-sm">←</kbd>
+                  <span class="text-base-content/70 text-xs">Previous</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <kbd class="kbd kbd-sm">→</kbd>
+                  <span class="text-base-content/70 text-xs">Next</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <kbd class="kbd kbd-sm">click</kbd>
+                  <span class="text-base-content/70 text-xs">Flip</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <app-share-resource
+          [isOpen]="isShareOpen()"
+          [resourceId]="shareDeckId()"
+          resourceType="flashcard"
+          [title]="shareDeckTitle()"
+          (closed)="closeShare()"
+          (shared)="handleShared()"
+        ></app-share-resource>
+
+        <!-- Action Buttons -->
+        <!-- <div class="flex flex-col sm:flex-row gap-4">
+        <button
+          class="btn btn-primary btn-lg flex-1"
+          type="button"
+          (click)="startSession()"
+        >
+          Start Learning
+          <lucide-icon [img]="ArrowRight" class="w-5 h-5"></lucide-icon>
+        </button>
+      </div> -->
+      </div>
+    </div>
+  } @else {
+    <!-- Flashcard Study Session -->
+    <div class="max-w-4xl mx-auto space-y-2 pt-16 sm:pt-0">
+      <!-- Header with session info and exit button -->
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div class="space-y-2">
+            <h1 class="text-3xl font-bold text-base-content">
+              Active Study Session
+            </h1>
+          </div>
+          <button
+            class="btn btn-ghost btn-sm gap-2"
+            type="button"
+            (click)="exitSession()"
+            aria-label="Exit study session"
+          >
+            <lucide-icon [img]="ArrowLeft" class="w-4 h-4"></lucide-icon>
+            Exit
+          </button>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="space-y-2">
+          <progress
+            class="progress progress-primary w-full"
+            [value]="progress()"
+            max="100"
+          ></progress>
+          <div
+            class="flex items-center justify-between text-sm text-base-content/70"
+          >
+            <span>{{ currentIndex() + 1 }} / {{ totalCards() }}</span>
+            <span>{{ progress() }}% complete</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Card Component with 3D flip -->
+      <div class="perspective">
+        <div
+          class="flashcard-3d relative h-80 sm:h-96 w-full cursor-pointer"
+          [class.is-flipped]="isFlipped()"
+          (click)="toggleFlip()"
+        >
+          <!-- Front face (Question) -->
+          <div
+            class="card-face card-front absolute w-full h-full p-8 rounded-3xl border border-base-300/70 shadow-2xl bg-base-100 flex flex-col justify-between"
+          >
+            <div class="flex items-start justify-between">
+              <div class="space-y-1">
+                <p
+                  class="text-xs uppercase tracking-[0.14em] text-base-content/70 font-semibold"
+                >
+                  Question
+                </p>
+                <span class="badge gap-2" [ngClass]="difficultyColor()">
+                  <lucide-icon [img]="Sparkles" class="w-3 h-3"></lucide-icon>
+                  {{ currentCard().difficulty }}
+                </span>
+              </div>
+              <button
+                class="btn btn-ghost btn-sm rounded-full"
+                type="button"
+                (click)="toggleBookmark(); $event.stopPropagation()"
+                aria-label="Bookmark card"
+              >
+                @if (isBookmarked()) {
+                  <lucide-icon
+                    [img]="BookmarkCheck"
+                    class="w-5 h-5 text-primary"
+                  ></lucide-icon>
+                } @else {
+                  <lucide-icon
+                    [img]="Bookmark"
+                    class="w-5 h-5 text-base-content/40"
+                  ></lucide-icon>
+                }
+              </button>
+            </div>
+
+            <div
+              class="space-y-4 flex-1 flex flex-col justify-center overflow-y-auto"
+            >
+              <h2
+                class="text-lg sm:text-2xl lg:text-3xl font-bold leading-tight text-base-content break-words"
+              >
+                {{ currentCard().question }}
+              </h2>
+            </div>
+
+            <div
+              class="flex items-center justify-between pt-4 border-t border-base-300/50"
+            >
+              <button
+                class="btn btn-ghost btn-sm gap-2"
+                type="button"
+                (click)="speakQuestion(); $event.stopPropagation()"
+                aria-label="Read question aloud"
+              >
+                <lucide-icon [img]="Volume2" class="w-4 h-4"></lucide-icon>
+                Read
+              </button>
+              <p
+                class="text-xs text-base-content/60 uppercase tracking-[0.1em] font-medium"
+              >
+                Press space or click to flip
+              </p>
+            </div>
+          </div>
+
+          <!-- Back face (Answer) -->
+          <div
+            class="card-face card-back absolute w-full h-full p-8 rounded-3xl border border-base-300/70 shadow-2xl bg-gradient-to-br from-primary/5 via-base-100 to-accent/5 flex flex-col justify-between"
+          >
+            <div class="space-y-1">
+              <p
+                class="text-xs uppercase tracking-[0.14em] text-base-content/70 font-semibold"
+              >
+                Answer
+              </p>
+            </div>
+
+            <div class="flex-1 flex flex-col justify-center overflow-y-auto">
+              <p
+                class="text-sm sm:text-base lg:text-lg xl:text-xl font-semibold leading-relaxed text-base-content break-words"
+              >
+                {{ currentCard().answer }}
+              </p>
+            </div>
+
+            <div
+              class="flex items-center justify-between pt-4 border-t border-base-300/50"
+            >
+              <button
+                class="btn btn-ghost btn-sm gap-2"
+                type="button"
+                (click)="speakAnswer(); $event.stopPropagation()"
+                aria-label="Read answer aloud"
+              >
+                <lucide-icon [img]="Volume2" class="w-4 h-4"></lucide-icon>
+                Read
+              </button>
+              <p
+                class="text-xs text-base-content/60 uppercase tracking-[0.1em] font-medium"
+              >
+                Press space to flip back
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation and Controls -->
+      <div
+        class="flex flex-col gap-4 sm:gap-0 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <!-- Navigation Buttons -->
+        <div class="flex items-center gap-3">
+          <button
+            class="btn btn-ghost btn-sm gap-2"
+            (click)="goPrev()"
+            [disabled]="isFirst()"
+            aria-label="Previous card"
+          >
+            <lucide-icon [img]="ArrowLeft" class="w-4 h-4"></lucide-icon>
+            Previous
+          </button>
+          <div class="badge badge-outline">{{ currentIndex() + 1 }}</div>
+          <button
+            class="btn btn-ghost btn-sm gap-2"
+            (click)="goNext()"
+            [disabled]="isLast()"
+            aria-label="Next card"
+          >
+            Next
+            <lucide-icon [img]="ArrowRight" class="w-4 h-4"></lucide-icon>
+          </button>
+        </div>
+
+        <!-- Replay/Reset -->
+        <button
+          class="btn btn-outline btn-sm gap-2"
+          type="button"
+          (click)="currentIndex.set(0)"
+          aria-label="Restart from beginning"
+        >
+          <lucide-icon [img]="RotateCw" class="w-4 h-4"></lucide-icon>
+          Restart
+        </button>
+      </div>
+
+      <!-- Card Map/Navigation -->
+      <div
+        class="rounded-2xl bg-base-100 border border-base-300/70 p-6 shadow-sm"
+      >
+        <p class="text-sm font-semibold text-base-content mb-4">Jump to card</p>
+        <div class="flex flex-wrap gap-2">
+          @for (card of cards(); track card.id; let idx = $index) {
+            <button
+              class="btn btn-ghost btn-sm h-10 w-10 rounded-lg border border-base-300/80 hover:border-primary/60 hover:bg-primary/10 transition-colors font-semibold"
+              type="button"
+              [ngClass]="{
+                'bg-primary/10 text-primary border-primary/70':
+                  idx === currentIndex(),
+                'border-primary/70':
+                  isBookmarked() && card.id === currentCard().id,
+              }"
+              (click)="jumpTo(idx)"
+              [attr.aria-label]="'Jump to card ' + (idx + 1)"
+            >
+              {{ idx + 1 }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Study Tips -->
+      <!-- <div
+      class="rounded-2xl bg-base-100 border border-base-300/70 p-6 shadow-sm space-y-3"
+    >
+      <div class="flex items-center gap-2 text-sm text-base-content/70">
+        <lucide-icon
+          [img]="Sparkles"
+          class="w-4 h-4 text-warning"
+        ></lucide-icon>
+        <span class="font-semibold">Study Tips</span>
+      </div>
+      <ul class="text-sm text-base-content/80 space-y-2 list-disc list-inside">
+        <li>Use <kbd class="kbd kbd-sm">space</kbd> to quickly flip cards</li>
+        <li>Use arrow keys to navigate between cards</li>
+        <li>Bookmark difficult cards for later review</li>
+        <li>Read answers aloud to reinforce learning</li>
+      </ul>
+    </div> -->
+    </div>
+  }
+</section>

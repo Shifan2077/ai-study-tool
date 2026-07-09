@@ -1,0 +1,87 @@
+<!-- main container -->
+<header
+  class="mx-4 lg:mx-16 xl:mx-24 2xl:mx-32 mt-4 fixed top-0 left-0 right-0 z-50 transition-all duration-300 rounded-full shadow=lg"
+  [class.backdrop-blur-xl]="isScrolled()"
+  [ngClass]="{ 'backdrop-blur-xl': isScrolled, 'bg-base-300/10': isScrolled }"
+>
+  <nav
+    class="navbar min-h-0 h-14 border border-gray-600 rounded-full px-6 py-3"
+    aria-label="Main navigation"
+  >
+    <!-- logo & name section -->
+    <div class="navbar-start" role="navigation">
+      <a href="/" aria-label="Home navigation">
+        <img
+          src="features/app-logo.ico"
+          alt="App Logo"
+          class="w-8 h-8 sm:w-10 sm:h-10 rounded-md"
+        />
+      </a>
+    </div>
+    <!-- navbar items section -->
+    <div class="navbar-center hidden lg:flex" role="menuitem">
+      <ul>
+        <li role="list">
+          @for (item of navItems; track item.label) {
+            <a
+              href="{{ item.path }}"
+              class="inline-flex items-center h-9 justify-center hover:text-neutral hover:bg-gray-200 rounded-3xl px-4 transition-all duration-200 font-medium font-primary"
+              [attr.aria-label]="item.label"
+              >{{ item.label }}</a
+            >
+          }
+        </li>
+      </ul>
+    </div>
+
+    <!-- login button -->
+    <div class="navbar-end hidden lg:flex" role="button">
+      <app-theme-toggle class="hidden lg:flex"></app-theme-toggle>
+      <app-auth-button class="pl-4"></app-auth-button>
+    </div>
+
+    <!-- Mobile Menu Button -->
+    <div class="navbar-end lg:hidden" role="mobile-menu">
+      <app-theme-toggle class="pl-2 text-center"></app-theme-toggle>
+      <div class="dropdown dropdown-end">
+        <div
+          tabindex="0"
+          role="button"
+          class="btn btn-ghost"
+          aria-label="Open mobile menu"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 6h16M4 12h8m-8 6h16"
+            />
+          </svg>
+        </div>
+        <ul
+          tabindex="0"
+          class="menu menu-md dropdown-content text-base-content bg-base-200 backdrop-blur-lg rounded-box z-[1] mt-3 w-52 p-2 shadow-lg border border-white/20"
+          role="menu"
+        >
+          <li role="menuitem" class="flex items-center justify-between">
+            @for (item of navItems; track item.label) {
+              <a href="{{ item.path }}" [attr.aria-label]="item.label">{{
+                item.label
+              }}</a>
+            }
+            <div class="flex items-center justify-center p-0">
+              <app-auth-button></app-auth-button>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>

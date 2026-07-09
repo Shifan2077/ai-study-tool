@@ -1,0 +1,127 @@
+<div class="flex flex-col h-screen w-full overflow-hidden">
+  <!-- Chat Messages Container - Only this scrolls -->
+  <div
+    #messagesContainer
+    class="flex-1 overflow-y-auto px-4 md:px-8 py-6 scroll-smooth"
+    [class.flex]="messages.length === 0"
+    [class.items-center]="messages.length === 0"
+    [class.justify-center]="messages.length === 0"
+  >
+    @if (messages.length === 0) {
+      <!-- Empty State - Welcome Section -->
+      <div class="text-center max-w-2xl mx-auto py-12">
+        <h1 class="text-4xl font-bold mb-4 text-primary font-secondary">
+          AI Study Assistant
+        </h1>
+        <p class="text-base-content/70 text-lg mb-8">
+          Ask questions about any topic or upload study materials to get instant
+          explanations and insights.
+        </p>
+      </div>
+    } @else {
+      <!-- Messages -->
+      <div class="max-w-4xl mx-auto w-full space-y-6">
+        @for (message of messages; track message.id) {
+          <div
+            class="chat chat-message"
+            [class.chat-end]="message.role === 'user'"
+            [class.chat-start]="message.role !== 'user'"
+          >
+            @if (message.role === "user") {
+              <div class="chat-image avatar"></div>
+              <div
+                class="chat-bubble bg-primary text-primary-content whitespace-pre-wrap break-words max-w-xl leading-relaxed text-sm md:text-base"
+              >
+                {{ message.content }}
+              </div>
+            } @else {
+              <div class="chat-image avatar"></div>
+              <div
+                class="chat-bubble bg-base-200 text-base-content whitespace-pre-wrap break-words leading-relaxed text-sm md:text-base"
+              >
+                @if (message.id === "loading") {
+                  <div class="flex items-center gap-2">
+                    <span class="loading loading-dots loading-sm"></span>
+                    <span class="text-base-content/60 text-sm"
+                      >Thinking...</span
+                    >
+                  </div>
+                } @else {
+                  <div
+                    [innerHTML]="message.content | markdown"
+                    class="prose prose-sm max-w-none"
+                  ></div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Upload Progress Toast -->
+  @if (isUploading) {
+    <div class="toast toast-top toast-center z-50">
+      <div class="alert alert-info shadow-xl">
+        <span class="loading loading-spinner loading-sm"></span>
+        <span class="font-medium">Uploading {{ selectedFile?.name }}...</span>
+      </div>
+    </div>
+  }
+
+  <!-- Modern Input Area - Fixed at bottom -->
+  <div class="w-full bg-base-100">
+    <div class="max-w-3xl mx-auto px-4 md:px-8 py-4 w-full">
+      <div
+        class="flex items-end gap-3 bg-base-300 rounded-2xl p-3 shadow-lg border border-base-300/50 hover:border-base-300 transition-all"
+      >
+        <textarea
+          #messageInput
+          [(ngModel)]="userQuery"
+          class="textarea flex-1 rounded-none bg-transparent border-none focus:outline-none resize-none overflow-y-auto min-h-[unset] h-auto max-h-32 px-3 py-2 text-sm"
+          placeholder="Ask anything about document ..."
+          rows="1"
+          (input)="autoResize($event)"
+          (keypress)="onKeyPress($event)"
+          [disabled]="isSendingMessage"
+        ></textarea>
+
+        <div class="flex gap-2 flex-shrink-0">
+          <div class="tooltip tooltip-top" data-tip="Upload PDF">
+            <button
+              class="btn btn-ghost btn-circle btn-sm hover:bg-warning/20 hover:text-warning transition-all duration-200"
+              [disabled]="isUploading || isSendingMessage"
+              (click)="triggerFileUpload()"
+            >
+              <lucide-icon [img]="Plus" class="w-5 h-5"></lucide-icon>
+            </button>
+            <input
+              #fileInput
+              type="file"
+              hidden
+              accept=".pdf"
+              (change)="onFileSelected($event)"
+            />
+          </div>
+
+          <button
+            class="btn btn-primary btn-circle btn-sm hover:shadow-xl transition-all duration-200"
+            (click)="sendMessage()"
+            [disabled]="!userQuery.trim() || isSendingMessage"
+          >
+            @if (isSendingMessage) {
+              <span class="loading loading-spinner loading-xs"></span>
+            } @else {
+              <lucide-icon [img]="SendHorizontal" class="w-5 h-5"></lucide-icon>
+            }
+          </button>
+        </div>
+      </div>
+
+      <p class="text-xs text-base-content/40 text-center mt-2">
+        AI may display inaccurate information. Always verify important details.
+      </p>
+    </div>
+  </div>
+</div>

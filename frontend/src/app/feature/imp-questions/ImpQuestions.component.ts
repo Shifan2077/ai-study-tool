@@ -1,13 +1,11 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpClient} from '@angular/common/http';
-
-import { NgIf } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-imp-questions',
   standalone: true,
-  imports: [CommonModule ],
+  imports: [CommonModule],
   templateUrl: './ImpQuestions.component.html',
 })
 export class ImpQuestionsComponent {
@@ -31,7 +29,7 @@ export class ImpQuestionsComponent {
     this.uploadedFiles.forEach((file) => formData.append('files', file));
 
     this.loading = true;
-    this.http.post<any>('http://127.0.0.1:8000/analyze', formData).subscribe({
+    this.http.post<any>('https://ai-study-tool-python-backend.onrender.com/analyze', formData).subscribe({
       next: (res) => {
         this.loading = false;
         this.importantQuestions = res.questions || [];
