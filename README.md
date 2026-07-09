@@ -159,8 +159,6 @@ python main.py
 - Personalized study recommendations
 - Voice-enabled AI tutor
 - Smart revision planner
-- PDF summarization
-- Learning analytics dashboard
 
 ---
 
@@ -175,11 +173,14 @@ docs/screenshots/
 Examples:
 
 - Landing Page
-- Dashboard
+- Student Dashboard
 - AI Tutor
 - Upload Page
 - Quiz Generator
 - Flashcards
+- Video
+- Podcast
+- Teacher Dashboard
 
 ---
 
