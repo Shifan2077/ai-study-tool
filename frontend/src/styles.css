@@ -1,0 +1,196 @@
+/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+@plugin "daisyui";
+
+@plugin "daisyui/theme" {
+  name: "ai-light";
+  default: true;
+  prefersdark: false;
+  color-scheme: "light";
+  --color-base-100: oklch(100% 0 0); /* keep background light */
+  --color-base-200: oklch(98% 0 0);
+  --color-base-300: oklch(95% 0 0);
+  --color-base-content: oklch(21% 0.006 285.885);
+  --color-primary: oklch(45% 0.24 277.023);
+  --color-primary-content: oklch(93% 0.034 272.788);
+  --color-primary: oklch(58% 0.233 277.117);
+  --color-primary-content: oklch(96% 0.018 272.314);
+  --color-accent: oklch(77% 0.152 181.912);
+  --color-accent-content: oklch(38% 0.063 188.416);
+  --color-secondary: oklch(65% 0.241 354.308);
+  --color-secondary-content: oklch(94% 0.028 342.258);
+  --color-neutral: oklch(14% 0.005 285.823);
+  --color-neutral-content: oklch(92% 0.004 286.32);
+  --color-info: oklch(74% 0.16 232.661);
+  --color-info-content: oklch(29% 0.066 243.157);
+  --color-success: oklch(76% 0.177 163.223);
+  --color-success-content: oklch(37% 0.077 168.94);
+  --color-warning: oklch(82% 0.189 84.429);
+  --color-warning-content: oklch(41% 0.112 45.904);
+  --color-error: oklch(71% 0.194 13.428);
+  --color-error-content: oklch(27% 0.105 12.094);
+  --radius-selector: 2rem;
+  --radius-field: 2rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+
+  
+}
+
+@plugin "daisyui/theme" {
+  name: "ai-dark";
+  default: false;
+  prefersdark: false;
+  color-scheme: "dark";
+  --color-base-100: oklch(25.33% 0.016 252.42);
+  --color-base-200: oklch(23.26% 0.014 253.1);
+  --color-base-300: oklch(21.15% 0.012 254.09);
+  --color-base-content: oklch(97.807% 0.029 256.847);
+  --color-primary: oklch(58% 0.233 277.117);
+  --color-primary-content: oklch(96% 0.018 272.314);
+  --color-secondary: oklch(65% 0.241 354.308);
+  --color-secondary-content: oklch(94% 0.028 342.258);
+  --color-accent: oklch(77% 0.152 181.912);
+  --color-accent-content: oklch(38% 0.063 188.416);
+  --color-neutral: oklch(14% 0.005 285.823);
+  --color-neutral-content: oklch(92% 0.004 286.32);
+  --color-info: oklch(74% 0.16 232.661);
+  --color-info-content: oklch(29% 0.066 243.157);
+  --color-success: oklch(76% 0.177 163.223);
+  --color-success-content: oklch(37% 0.077 168.94);
+  --color-warning: oklch(82% 0.189 84.429);
+  --color-warning-content: oklch(41% 0.112 45.904);
+  --color-error: oklch(71% 0.194 13.428);
+  --color-error-content: oklch(27% 0.105 12.094);
+  --radius-selector: 2rem;
+  --radius-field: 2rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Global smooth transitions for theme changes */
+* {
+  transition: background-color 0.3s ease, border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/*Background Animation*/
+
+.fog-layer {
+	filter: blur(40px);
+	opacity: 0.6;
+	will-change: transform, opacity, background;
+	pointer-events: none;
+}
+
+.fog-blob {
+	position: absolute;
+	border-radius: 9999px;
+	width: 40vw;
+	height: 40vw;
+	mix-blend-mode: screen;
+	background: radial-gradient(
+		circle at 30% 30%,
+		color-mix(in oklab, var(--color-primary) 90%, transparent),
+		transparent 60%
+		),
+		radial-gradient(
+		circle at 70% 70%,
+		color-mix(in oklab, var(--color-accent) 90%, transparent),
+		transparent 60%
+	);
+	animation: float 18s ease-in-out infinite, hue 20s linear infinite;
+}
+
+.fog-1 {
+	left: -10vw;
+	top: -10vw;
+	animation-delay: 0s, 0s;
+}
+
+.fog-2 {
+	right: -15vw;
+	top: 10vh;
+	width: 45vw;
+	height: 45vw;
+	animation-delay: 3s, 4s;
+}
+
+.fog-3 {
+	left: 20vw;
+	bottom: -20vw;
+	width: 50vw;
+	height: 50vw;
+	animation-delay: 6s, 8s;
+}
+
+@keyframes float {
+	0%, 100% {
+		transform: translate3d(0, 0, 0) scale(1);
+		opacity: 0.55;
+	}
+	25% {
+		transform: translate3d(5vw, -3vh, 0) scale(1.05);
+		opacity: 0.65;
+	}
+	50% {
+		transform: translate3d(-4vw, 4vh, 0) scale(1.08);
+		opacity: 0.7;
+	}
+	75% {
+		transform: translate3d(3vw, 2vh, 0) scale(1.02);
+		opacity: 0.6;
+	}
+}
+
+@keyframes hue {
+	0% {
+		filter: hue-rotate(0deg);
+	}
+	100% {
+		filter: hue-rotate(360deg);
+	}
+}
+
+/* Font */
+@font-face {
+  font-family: 'Agale';
+  src: url('assets/agale/Agale.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+.font-agale {
+  font-family: 'Agale', sans-serif;
+}
+
+
+@keyframes scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-102%);
+  }
+}
+
+.animate-scroll {
+  display: flex;
+  animation: scroll 25s linear infinite; /* Adjust speed here */
+}
+

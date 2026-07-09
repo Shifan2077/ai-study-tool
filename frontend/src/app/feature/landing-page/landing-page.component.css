@@ -1,0 +1,43 @@
+/*  */
+.font-title {
+  font-family: 'Agale', sans-serif;
+}
+
+
+.lets-learn-btn {
+	transition: box-shadow 2s cubic-bezier(0.22, 1, 0.36, 1),
+		transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+		filter 1s cubic-bezier(0.22, 1, 0.36, 1);
+	box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+	background: color-mix(in oklab, var(--color-base-100) 65%, transparent);
+	backdrop-filter: saturate(5.1) blur(12px);
+	-webkit-backdrop-filter: saturate(1.1) blur(12px);
+	border: 1px solid color-mix(in oklab, var(--color-base-content) 8%, transparent);
+	color: var(--color-base-content);
+}
+
+.lets-learn-btn:hover {
+	box-shadow: 0 20px 50px -20px color-mix(in oklab, var(--color-primary) 95%, transparent);
+	transform: translateY(-1px);
+	filter: saturate(1.15);
+	border-color: color-mix(in oklab, var(--color-primary-content) 16%, transparent);
+}
+
+/* Dark theme refinements for glass button */
+:root[data-theme='ai-dark'] .lets-learn-btn {
+	background: color-mix(in oklab, var(--color-base-300) 35%, transparent);
+	border-color: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+}
+
+/* Dark theme tuning */
+:root[data-theme='ai-dark'] .fog-layer {
+	opacity: 0.5;
+}
+
+:root[data-theme='ai-dark'] .fog-blob {
+	mix-blend-mode: plus-lighter;
+}
+
+
+
+
